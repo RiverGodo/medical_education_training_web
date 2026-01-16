@@ -160,6 +160,16 @@ medical_education_training_web/
 - [Vue.js 官方文档](https://cn.vuejs.org)
 - [Vuex 官方文档](https://vuex.vuejs.org/zh/)
 
-## License
+## 作者
 
-MIT
+WangShaoqi <924384288@qq.com>
+
+## ☕ 请作者喝杯奶茶
+
+如果这个项目对你有帮助，欢迎请作者喝杯奶茶(如果需要后端代码请联系作者) 🥤
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/RiverGodo/gallery/main/pay.png" alt="请作者喝杯奶茶" width="400">
+</div>
+
+---
