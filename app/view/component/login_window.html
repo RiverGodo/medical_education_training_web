@@ -1,0 +1,54 @@
+<div id="winws" style="display: none" class="window">
+        <div class="window_main">
+            <img onclick="closeWindow(0)" class="window_close" src="/img/close2.png" alt="">
+            <div class="window_middle">
+                <div id="window_tab" class="window_tab">
+                    <div onclick="changeWintabs(1)" class="tab_login">
+                        <p id="logins1">登录账号</p>
+                    </div>
+                    <div onclick="changeWintabs(2)" class="tab_register">
+                        <p id="logins2">免费注册</p>
+                    </div>
+                </div>
+                <div id="window_find" style="display: none" class="window_find">
+                    <p> 忘记密码 </p>
+                </div>
+                <div class="window_input">
+                    <div class="input_phone">
+                        <img src="/img/windowphone.png" alt="">
+                        <input placeholder="请输入手机号" id="usnWin" type="text">
+                    </div>
+                    <div id="input_sms" style="display: none" class="input_sms">
+                        <input placeholder="请输入验证码" id="smsWin" type="text">
+                        <div class="send_sms">
+                            <p onclick="sendsms3()" id="sendsmsWin">发送验证码</p>
+                            <p id="sendsmsWin2" style="display: none"></p>
+                        </div>
+                    </div>
+                    <div id="input_pass" style="display: none" class="input_pass">
+                        <img src="/img/windowpass.png" alt="">
+                        <input id="winpass1" style="display: none" placeholder="请输入6-12位新密码" type="password">
+                        <input id="winpass2"  placeholder="请输入密码" type="password">
+                    </div>
+                </div>
+                <div class="window_btn">
+                    <button onclick="setcookieWin()" id="winbtn1" style="display:block">登 录</button>
+                    <button onclick="beforeSubmitWin(1)" id="winbtn2" style="display:none">确 定</button>
+                    <button onclick="beforeSubmitWin(0)" id="winbtn3" style="display:none">注 册</button>
+                </div>
+                <div id="window_end" class="window_end">
+                    <div class="self_login">
+                        <input type="checkbox">
+                        <p>自动登录</p>
+                        <p class="self_login_line">|</p>
+                    </div>
+                    <p onclick="fogetPass(1)">忘记密码？</p>
+                    <p onclick="winSmslogin(1)" id="winSmslog" style="display: none" class="sms">验证码登录></p>
+                    <p onclick="winSmslogin(2)" id="winPasslog" style="display:none" class="sms">密码登录></p>
+                </div>
+                <div id="back_login" style="display: none" class="back_login">
+                    <p onclick="fogetPass(2)"><返回登录</p>
+                </div>
+            </div>
+        </div>
+</div>

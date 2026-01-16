@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>购买成功</title>
+    <link rel="stylesheet" type="text/css" href="/css/payResult.css" />
+    <script src="/static/js/qrcode.js"></script>
+</head>
+<body>
+    <% include ./component/header.html %>
+    <div class="pay-result-view" style="min-height: 620px">
+        <div class="pay-container">
+            <p>已购课程 <span id="productname"></span></p>
+            <h1><img src="/img/green.png" alt="">您成功付款<span id="price"></span>元</h1>
+            <p><span id="second"></span>秒后将为您自动跳转到该课程 &nbsp; | &nbsp;<span onclick="handleJump()" style="color: #3daaff">立即跳转</span></p>
+        </div>
+    </div>
+    <% include ./component/footer.html %>
+</body>
+<script>
+    var second = document.getElementById("second")
+    var maxtime = 5
+    var price = document.getElementById("price")
+    function CountDown() {
+        if (maxtime >= 0) {
+            seconds = Math.floor(maxtime % 60);
+            msg = seconds;
+            second.innerHTML = msg;
+            --maxtime;
+        } else{
+            clearInterval(timer);
+            window.location.href = "/index#/my-starts/course" 
+        }
+    }
+    timer = setInterval("CountDown()", 1000);   
+    price.innerHTML = window.location.search.split("&")[0].replace("?price=","");
+    function handleJump() {
+        window.location.href = "/index#/my-starts/course"
+    }
+    var productname = document.getElementById('productname')
+    productname.innerHTML = localStorage.getItem('productname')
+</script>
+<% include ./component/islog.html %>
+</html>

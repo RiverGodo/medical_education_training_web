@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>其他支付</title>
+    <link rel="stylesheet" href="/css/antherPay.css">
+    <script src="/static/js/qrcode.js"></script>
+</head>
+<body>
+    <% include ./component/header.html %>
+    <div class="pass-all chanel-container">
+        <div class="pass-all-inner">
+            <div class="pass-all-content">
+                <div>您好！您已选择使用其他支付方式，我们的工作人员会尽快与您联系，确认您的付款方式，您也可以拨打我们的客服电话400-996-96联系付款事宜，谢谢！</div>
+                <div><button onclick="changePayment()">重新选择付款方式</button></div>
+            </div>
+        </div>
+    </div>
+    <% include ./component/footer.html %>
+</body>
+<script>
+   function changePayment(){
+        <% if(res.res_code == 1){ %>
+            window.location.href = '/payment?product_id=' + window.location.search.split("&")[1].replace("product_id=","")
+        <% }else{ %>
+            window.location.href = '/payment?product_id=' + window.location.search.split("&")[1].replace("product_id=","")
+        <% } %>
+   }
+</script>
+<% include ./component/islog.html %>
+</html>

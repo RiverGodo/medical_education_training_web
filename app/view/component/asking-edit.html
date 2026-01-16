@@ -1,0 +1,112 @@
+<Modal v-model="qaShow" :footer-hide="true" width="550">
+    <div>
+    <p v-if="tabtype==2" slot="header" style="color:#333;text-align:center">
+        <Dropdown class="asking-title" v-if="!isAskSee" @on-click="dropClick">
+            <a href="javascript:void(0)">{{modalTit}}<Icon type="ios-arrow-down"></Icon>
+            </a>
+            <Dropdown-menu slot="list">
+                <Dropdown-item name="全部问答"><span class="asking-title">全部问答</span></Dropdown-item>
+                <Dropdown-item name="精选问答"><span class="asking-title">精选问答</span></Dropdown-item>
+                <Dropdown-item name="我的问答"><span class="asking-title">我的问答</span></Dropdown-item>
+            </Dropdown-menu>
+        </Dropdown>
+        <span v-else class="ask-title-size">我的提问</span>
+    </p>
+    <p v-if="tabtype==3" slot="header" style="color:#333;text-align:center">
+        <span class="ask-title-size" >我的笔记<span v-if="nodeCount>1&&!isAskSee">（{{nodeCount}}）</span>
+    </p>
+    <div style="max-height: 550px;overflow-y: auto">
+        <div v-if="tabtype==2" style="display: flex; margin-top: 10px;" v-for="(t, i) in askList" :key="i">
+            <div style="position: relative;margin: 10px;">
+                <img :src="t.head_img_url" alt="" style="height: 35px;width: 35px;border-radius: 17.5px">
+                <img v-if="t.state" src="/img/ask/essences.png" alt="" style="width: 30px;height: 15px;position: absolute;left: 3.5px;top: 30px;">
+            </div>
+            <div style="width: 410px;border-bottom: 1px solid #F0F0F7;">
+                <div style="font-size: 14px;color: #333333;">{{t.realname}}</div>
+                <div style="font-size: 15px;color: #333333;margin-top: 5px;font-weight: 600">{{t.title}}</div>
+                <div style="font-size: 14px;color: #333;margin-top: 10px;" v-html="t.detail" ></div>
+                <div style="display: flex;margin: 10px 0;font-size: 10px;color: #8489A1;justify-content: space-between">
+                    <div style="display: flex;align-items: center">
+                        <div>
+                            <img src="/img/ask/times.png" alt="" style="width: 9px;height: 9px;">
+                            <span>{{t.create_time}}</span>
+                        </div>
+                        <div class="ask-margin-left">
+                            <img src="/img/ask/reply2.png" alt="" style="width: 9px;height: 9px;">
+                            <span>{{t.answer_count}}条回复</span>
+                        </div>
+                        <div @click="deleteAskItem(t, i)" class="ask-margin-left" v-if="!t.isReply&&t.t_answer_state==0&&userIds == t.student_id">
+                            <img src="/img/ask/delete.png" alt="" style="width: 9px;height: 9px;">
+                            <span>删除</span>
+                        </div>
+                    </div>
+                    <div class="ask-reply-view" v-if="t.isReply">
+                        <button @click="askCancel(t,i)" class="btn1">取消</button>
+                        <button @click="askPreservation(t,i)" class="btn2">保存</button>
+                    </div>
+                    <div v-if="!t.isReply" @click="writeRply(t, i)" class="ask-text-size" style="cursor: pointer;color: #4098ff;width: 54px;height: 24px;text-align: center;line-height: 20px;background: rgba(64,152,255,0.10);">写回复</div>
+                </div>
+                <textarea v-if="t.isReply" class="ask-reply-textarea" rows="3" cols="25" v-model="t.replyVal" placeholder="请输入你的回复" ></textarea>
+                <div v-if="t.answer_count" style="border: 1px solid #F0F0F7;width: 410px;padding: 0 20px;">
+                    <div v-for="(it, l) in t.answers" class="ask-edits" style="margin-top: 18px;border-bottom: 1px solid rgba(240, 240, 247, .5);position: relative;">
+                        <div style="display: flex;align-items: center">
+                            <div style="display: flex;align-items: center">
+                                <img style="height: 20px;width: 20px;border-radius: 10px" :src="it.head_img_url" alt="">
+                                <span style="font-size: 12px;color: #333333;margin-left: 5px;">{{it.realname}}</span>
+                            </div>
+                            <div v-if="it.type == 0&&userIds == t.student_id" @click="replyDeletes(t, i, it, l)" class="ask-delete" style="margin-left:15px;cursor: pointer;">
+                                <img src="/img/ask/delete.png" alt="" style="width: 9px;height: 9px;">
+                                <span>删除</span>
+                            </div>
+                            <div style="font-size: 10px;color: #8489A1;position: absolute;right: 0;">{{it.create_time}}</div>
+                        </div>
+                        <div style="margin-top: 10px;margin-bottom: 10px;">{{it.answer}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="tabtype == 3" >
+            <div class="note-list" v-for="(t,i) in noteList2" :key="i">
+                <div v-if="t.isEdit" class="note-textarea-view">
+                    <div class="textareas2" :id="'noteChangeHtmls'+i" contenteditable>
+                        <div :ref="'changeHtmls'+i" v-html="t.htmls"></div>
+                    </div>
+                    <div @click.stop="handleActiveFile(t,i)" class="operational-foot note-upload" :style="`margin-left: ${tabtype == 2 ? '56px' : 0};`">
+                        <Upload ref="upload" :show-upload-list="false" action="//jsonplaceholder.typicode.com/posts/"
+                                :format="['jpg','jpeg','png']" :data="uploadData"
+                                accept="image/jpeg,image/png,image/jpg,image/bmp"
+                                :before-upload="handleBeforeUpload" :on-format-error="handleFormatError">
+                            <button type="primary" class="btn1"><img src="/img/ask/upload.png" /> 上传图片</button>
+                        </Upload>
+                        <button @click="noteCancel(t,i)" class="cancel">取消</button>
+                        <button style="width: 50px;right: 10px;" @click="noteConfirm(t,i)" class="btn2">提交</button>
+                    </div>
+                </div>
+                <div v-else>
+                    <div class="note-view" v-html="t.note"></div>
+                    <div class="time">
+                        <div>
+                            <img src="/img/ask/times.png" alt="" style="width: 9px;height: 9px;">
+                            <span>{{t.create_time}}</span>
+                        </div>
+                        <div @click="noteEdit(t,i)" style="margin-left:15px;cursor: pointer;">
+                            <img src="/img/ask/edit.png" alt="" style="width: 9px;height: 9px;">
+                            <span>编辑</span>
+                        </div>
+                        <div  @click="noteDelete(t,i)" style="margin-left:15px;cursor: pointer;">
+                            <img src="/img/ask/delete.png" alt="" style="width: 9px;height: 9px;">
+                            <span>删除</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ask-no-view" v-else-if="askList.length==0">
+            暂无{{typeTitle}}
+        </div>
+
+    </div>
+    </div>
+</Modal>

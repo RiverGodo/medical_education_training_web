@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<% include ./component/component_meta.html %>
+	<% include ./component/component_js.html %>
+	<% include ./component/component_css.html %>
+	<title>课程介绍</title>
+	<link rel="stylesheet" type="text/css" href="/css/onlineClassCourse.css" />
+	<link rel="stylesheet" href="/css/swiper.main.css">
+	<script src="/static/js/swipermain.js"></script>
+	<script src="/static/js/qrcode.js"></script>
+</head>
+<style type="text/css">
+</style>
+<body onload="isIe()">
+	<% include ./component/header.html %>
+	<% include ./component/ie-tips.html %>
+	<% include ./component/login_window.html %>
+	<div class="dscj-course-detail">
+		<div class="dscj-course-detail-header">	
+			<div class="detail-wrap view-md">
+				<div class="detail-header-right">
+						<div class="breadcast"><a href="/classRoom" class="router-link-active-first" style="color: #acacac">培训课程</a>
+							<% if(res.data.collection){ %>
+								&gt;
+								<a id="bread2" href="/classCollection?collection_id=<%= res.data.collection.detail.id%>" class="router-link-active" style="color: #acacac"><%= res.data.collection.detail.title%></a>
+							<% } %> 
+							&gt;
+							<a href="" id="bread" class="router-link-active" style="color: #acacac"><%= res.data.title%></a>
+					</div>
+					<p class="title" id="producttitle"><%= res.data.title%></p>
+					<p class="content" id="description"><%= res.data.short_description%></p>
+					<% if(res.data.state != 4){ %>
+						<div style="display: flex;align-items: flex-end;margin-bottom: 20px;">
+								<% if(res.data.price == 0) { %>
+									<p class="price" id="prices">免费</p>
+								<% }else{ %>
+									<p class="price" id="prices">￥<%= res.data.price %></p>
+								<%  }%>
+							<p class="original_price">原价：￥<%= res.data.original_price %></p>
+						</div>
+					<% } %> 
+					<% if(res.data.collection){ %>
+						<div style="display: flex;"></div>
+					<%}else{%>
+						<% if(res.data.state == 4){ %>
+							<% if(res.data.will_sale_info != null){ %>
+								<div><%= res.data.will_sale_info %></div>
+							<% } %> 
+						<%}else{%>
+							<div style="display: flex;align-items: flex-end;">
+								<%if(doText != 'hc' && doText != 'alliancebrh'){%>
+									<button onclick="jumpKF()" class="blueblock">在线咨询</button>
+								<%}%>
+								<%if (res.data.pay_state == 1) {%>
+									<button style="background:#dddddd;cursor:no-drop;color: #8a8a8a;margin-left: 11px;">已报名</button>
+								<%}else{%>
+									<button style="margin-left: 11px;" onclick="handleGo()">立即报名</button>
+									<%if(doText != 'hc' && doText != 'alliancebrh'){%>
+										<!-- <a href="/aboutUs?actives=4" class="dscj-course-info">报名操作说明</a> -->
+									<%}%>
+								<%}%>
+							</div>
+						<% } %> 
+					<% } %> 
+				</div>
+				<div class="detail-header-left">
+					<% if(res.data.video == ""){ %>
+						<% if(res.data.default.length == 1){ %>
+							<img id="productimg" src="<%=res.data.default[0] %>" alt="">
+						<%}else{%>
+							<div class="swiper3" style="width:560px;height:315px;overflow: hidden;cursor: pointer;">
+								<div class="swiper-wrapper">
+									<% for (let i = 0; i < res.data.default.length; i++) {  %>
+										<div class="swiper-slide"><img class="firstswip" src="<%= res.data.default[i] %>" alt="" style="width:100%;height:100%"></div>
+									<%  } %>
+									<!-- <div class="swiper-pagination" style="bottom: -10px"></div> -->
+								</div>
+							</div>
+						<%}%>
+					<%}else{ %>
+						<video controlsList="nodownload" controls muted poster="<%=res.data.default[0] %>" style="background:transparent url('<%=res.data.default[0] %>') 50% 50% no-repeat;border-radius: 5px;" src="<%=res.data.video %>" ></video>
+					<%}%>
+				</div>
+			</div>
+		</div>
+		<div style="background-color: #fafafa;" class="dscj-course-detail-body">
+			<% if(res.data.collection){ %>
+				<div class="dscj-course-detail-middle">
+						<p class="dscj-course-detail-middle-title">能力提升大合集（含<%= res.data.collection.products.length %>门课程）</p>
+						<div  class="course-detail-middle-collection">
+							<div id="goleft"  class="course-detail-middle-collection-left">
+								<% for (let d = 0; d < res.data.collection.products.length; d++) { %>
+									<% if(res.data.collection.products[d].id == product_id){ %>
+										<div style="box-shadow: 0 2px 10px 0 rgba(51,51,51,0.10);" onclick="goClass(<%= res.data.collection.products[d].id %>)" class="swiper">
+											<% if(res.data.collection.products[d].video_img){ %>
+												<img src="<%=res.data.collection.products[d].video_img %>" alt="">
+											<% }else{ %>
+												<img src="<%=res.data.collection.products[d].default[0] %>" alt="">
+											<% } %>
+											<p class="kshover"><%= res.data.collection.products[d].title %></p>
+										</div>
+									<% }else{ %>
+										<div onclick="goClass(<%= res.data.collection.products[d].id %>)" class="swiper">
+											<% if(res.data.collection.products[d].video_img){ %>
+												<img src="<%=res.data.collection.products[d].video_img %>" alt="">
+											<% }else{ %>
+												<img src="<%=res.data.collection.products[d].default[0] %>" alt="">
+											<% } %>
+											<p class="kshover"><%= res.data.collection.products[d].title %></p>
+										</div>
+									<% } %>
+								<% } %>
+							</div>
+							<% if(res.data.collection.products.length > 3 ){ %>
+								<img id="colleLeft" onclick="goToRight()" style="position: absolute;left: 0;top: 34%;cursor: pointer;width: 25px;height: 50px;display: none" src="/img/collectionleft.png" alt="">
+								<img id="colleRight"  onclick="goToleft(<%= res.data.collection.products.length-1 %>)"  style="position: absolute;right: 0;top: 34%;cursor: pointer;width: 25px;height: 50px;" src="/img/collectionright.png" alt="">
+							<% } %>
+						</div>
+						<!-- <div class="course-detail-middle-collection-price">
+							<p class="newprice">¥ 9800</p>
+							<p class="oldprice">原价：¥ 9800</p>
+						</div> -->
+						<div class="course-detail-middle-collection-right">
+							<div class="flex_center">
+							<% if(res.data.collection.detail.bought == false){ %>
+								<button onclick="goBuyCollection()">立即报名</button>
+							<% }else{ %>
+								<button style="background:#dddddd;cursor:no-drop;color: #8a8a8a;border:none" >已报名</button>
+							<% } %>
+								<%if(doText != 'hc'&&doText != 'alliancebrh'){%>
+									<button onclick="jumpKF()">在线咨询</button>
+								<%}%>
+								<button onclick="goCollection()">查看详情</button>
+								<%if(doText != 'hc'&&doText != 'alliancebrh'){%>
+									<!-- <a href="/aboutUs?actives=4" class="dscj-course-info">报名操作说明</a> -->
+								<%}%>
+								<!-- <button onclick="goToleft()">更改样式</button> -->
+							</div>
+						</div>
+						<div class="block" style="height: 20px">
+						</div>
+					</div>
+			<% } %>
+			<div class="view-md">
+				<div class="detail-body-left">
+					<div class="al-tabs">
+						<div class="al-tabs__header">
+							<div class="al-tabs__nav-wrap">
+								<div class="al-tabs__nav-scroll">
+									<div class="al-tabs__nav">
+										<div class="al-tabs__item is-act" id="kcjs" onclick="handleTab(this)" style="cursor: pointer">课程介绍</div>
+										<div class="al-tabs__item" id="xskc" onclick="handleTab(this)" style="cursor: pointer;">线上培训介绍</div>
+										<%if(res.data.lives.length != 0){ %>
+										<div class="al-tabs__item" id="xsjz" onclick="handleTab(this)" style="cursor: pointer;">在线直播</div>
+										<%}%>
+										<%if(res.data.curriculum_offlines&&res.data.curriculum_offlines.length != 0){ %>								
+											<div class="al-tabs__item" id="xxkc" onclick="handleTab(this)" style="cursor: pointer;">线下培训介绍</div>
+										<%}%>
+										<%if(res.data.honours&&res.data.honours != 0){ %>
+											<div class="al-tabs__item" id="ryzs" onclick="handleTab(this)" style="cursor: pointer;">荣誉证书介绍</div>
+										<%}%>
+									</div>
+								</div>
+								<div class="resize-triggers">
+									<div class="contract-trigger"></div>
+								</div>
+							</div>
+						</div>
+						<div class="al-tabs__content">
+							<div class="al-tab-pane kcjs" id="btnI">
+								<div class="tab-container" id="producthtml">
+									<%- res.data.description %>
+								</div>
+							</div>
+							<div class="al-tab-pane ryzs"  id="btnH">
+							<% if(res.res_code === 1 && res.data.honours && res.data.honours != ""){ %>
+								<% for(let p = 0; p < res.data.honours.length; p++){ %>
+									<div class="houner-dec">
+										<div class="houner-title">
+											<h1><%= res.data.honours[p].name %></h1>
+											<p><%= res.data.honours[p].detail %></p>
+										</div>
+										<div onmouseover="showHounerArrow(<%=p%>)" onmouseout="hideHounerArrow(<%=p%>)" class="swiper8" style="width:662px;height:400px;overflow: hidden;cursor: pointer;background: #ffffff;position: relative;">
+											<div class="swiper-wrapper">
+												<% for (let i = 0; i < res.data.honours[p].img_url.length; i++) {  %>
+													<div style="display: flex;align-items: center;justify-content: center;" class="swiper-slide ">
+														<img class="houner_swiper" id="<%=p%>houner<%=i%>"  src="<%= res.data.honours[p].img_url[i] %>" alt="">
+													</div>
+												<%  } %>
+											</div>
+											<div style="display:none" id="hleft<%=p%>" class="swiper-button-prev houner_left"></div>
+											<div style="display:none" id="hright<%=p%>" class="swiper-button-next houner_right"></div>
+										</div>
+									</div>
+								<% } %>
+							<%}else{%>
+								<div class="no-houner">
+									<img src="/img/empty.png" alt="">
+									<p>
+										暂无荣誉证书
+									</p>
+								</div>
+							<%}%>
+							</div>
+							<div class="al-tab-pane xskc" style="display:none" id="btnX">
+								<%if(res.data.curriculum_onlines){ %>
+									<%for (let d = 0; d < res.data.curriculum_onlines.length; d++) { %>
+										<%if(res.data.curriculum_onlines[d].catalog_show_type == 2){ %>
+											<div class="link-view">
+											<p class="link-title"><%=res.data.curriculum_onlines[d].title%></p>
+											<%for (let p = 0; p < res.data.curriculum_onlines[d].chapter_list.length; p++) { %>
+												<div class="link-chapter">
+												<p class="link-text"><%= res.data.curriculum_onlines[d].chapter_list[p].group_name %></p>
+												<%for (let t = 0; t < res.data.curriculum_onlines[d].chapter_list[p].children.length; t++) { %>
+													<p onclick="handleCourse()" class="link-group-name"><%= res.data.curriculum_onlines[d].chapter_list[p].children[t].group_name %><% if(res.data.pay_state == 1&&res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 5){ %>：
+														<span style="text-decoration: underline;font-style: italic;">点击观看直播</span>
+														<%}%>
+													</p>
+												<%}%>
+												</div>
+											<%}%>
+											</div>
+										<%}else{%>
+										<div class="xskc-main">
+											<div class="xskc-product">
+												<img class="coverimg" src="<%=res.data.curriculum_onlines[d].img_url %>" alt="">
+												<div class="xskc-desc">
+													<p class="xskc-desc-title"><%=res.data.curriculum_onlines[d].title%></p>
+													<!-- <p class="xskc-desc-middle"><%=res.data.curriculum_onlines[d].description%></p> -->
+													<div class="xskc-desc-sec">
+														<img src="<%= res.data.curriculum_onlines[d].t_img %> " alt="">
+														<div class="xskc-desc-sec-right">
+															<p class="teacher-name"><%=res.data.curriculum_onlines[d].teacher_name%></p>
+															<p class="teacher-desc">课程讲师</p>
+														</div>
+														<!-- <% if(res.data.curriculum_onlines[d].department_name != null){ %>
+															<span>|科室：</span><p><%=res.data.curriculum_onlines[d].department_name%></p>
+														<%}%>
+														<% if(res.data.curriculum_onlines[d].grade_name != null){ %>
+															<span>|年级：</span><p><%=res.data.curriculum_onlines[d].grade_name%></p>
+														<%}%> -->
+													</div>
+													<!-- <button onclick="seeCourseDetial(<%=res.data.curriculum_onlines[d].id%>)" style="	cursor: pointer;">查看详情</button> -->
+												</div>
+												<div class="xskc-main-right">
+													<img onclick="closeProduct('<%= d %>')" id="openimg<%= d %>" src="/img/classRoom/open.png" alt="">
+													<img onclick="openProduct('<%= d %>')" style="display: none;" id="upimg<%= d %>" src="/img/classRoom/packup.png" alt="">
+												</div>
+											</div>
+										</div>
+										<div style="display: none;" id="xsproduct<%= d %>">
+											<%for (let p = 0; p < res.data.curriculum_onlines[d].chapter_list.length; p++) { %>
+												<div class="xskc-course">
+													<% if(res.data.curriculum_onlines[d].show_mode == 0){ %> 
+														<div id="coursetitle<%=p%>" class="xskc-course-title">
+															<p><%= res.data.curriculum_onlines[d].chapter_list[p].group_name %></p>
+															<img onclick="closeCourse('<%=p%>')" id="courseclose<%=p%>" src="/img/classRoom/courseclose.png" alt="">
+															<img onclick="openCourse('<%=p%>')" style="display: none;" id="courseopen<%=p%>" src="/img/classRoom/courseopen.png" alt="">
+														</div>
+													<%}%>
+													<div id="section<%= p %>" onclick="handleCourse()" class="xskc-section">
+														<%for (let t = 0; t < res.data.curriculum_onlines[d].chapter_list[p].children.length; t++) { %>
+															<div onmouseover="changeImgType(this,1)" onmouseout="changeImgType(this,2)" class="xskc-section-single">
+																<% if(res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 0){ %> 
+																	<div class="section-video section-block">
+																		<img class="imgtrue" style="width: 20px;height: 20px;" src="/img/classRoom/videofalse.png" alt="">
+																		<img class="imgfalse" style="width: 20px;height: 20px;display: none;" src="/img/classRoom/videotrue.png" alt="">
+																	</div>
+																<%}%>
+																<% if(res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 1 || res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 2){ %> 
+																	<div class="section-test section-block">
+																		<img class="imgtrue" style="width: 20px;height: 20px;" src="/img/classRoom/testfalse.png" alt="">
+																		<img class="imgfalse" style="width: 20px;height: 20px;display: none;"  src="/img/classRoom/testtrue.png" alt="">
+																	</div>
+																<%}%>
+																<% if(res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 3){ %> 
+																	<div class="section-data section-block">
+																		<img class="imgtrue" style="width: 20px;height: 20px;" src="/img/classRoom/workfalse.png" alt="">
+																		<img class="imgfalse" style="width: 20px;height: 20px;display: none;"  src="/img/classRoom/worktrue.png" alt="">
+																	</div>
+																<%}%>
+																<% if(res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 5){ %> 
+																	<div class="section-data section-block">
+																		<img class="imgtrue" style="width: 20px;height: 20px;" src="/img/classRoom/default-link.png" alt="">
+																		<img class="imgfalse" style="width: 20px;height: 20px;display: none;"  src="/img/classRoom/active-link.png" alt="">
+																	</div>
+																<%}%>
+																<% if(res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 4){ %> 
+																	<div class="section-data section-block">
+																		<img class="imgtrue" style="width: 20px;height: 20px;" src="/img/classRoom/scorefalse.png" alt="">
+																		<img class="imgfalse" style="width: 20px;height: 20px;display: none;"  src="/img/classRoom/scoretrue.png" alt="">
+																	</div>
+																<%}%>
+																<p class="single-title"><%= res.data.curriculum_onlines[d].chapter_list[p].children[t].group_name %><% if(res.data.pay_state == 1&&res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 5){ %>：
+																	<span style="text-decoration: underline;font-style: italic;">点击观看直播</span>
+																	<%}%>
+																</p>
+																<% if(res.data.curriculum_onlines[d].chapter_list[p].children[t].type == 0){ %> 
+																	<p class="single-time"><%= (res.data.curriculum_onlines[d].chapter_list[p].children[t].video_duration / 60).toFixed(2) %>分钟</p>
+																<%}%>
+															</div>
+														<%}%>
+													</div>
+												</div>
+											<%}%>
+										</div>
+										<%}%>
+									<%}%>
+								<%}else{%>
+									<div class="no-houner">
+										<img src="/img/empty.png" alt="">
+										<p>
+											暂无线上培训课
+										</p>
+									</div>
+								<%}%>
+							</div>
+							<div class="al-tab-pane xsjz" style="display:none" id="btnX">
+								<%if(res.data.lives.length != 0){ %>
+									<%for (let d = 0; d < res.data.lives.length; d++) { %>
+										<div class="xskc-main">
+											<img style="width: 100%" src="<%=res.data.lives[d].img_url %>" alt="">
+											<div class="xskc-desc">
+												<p class="xskc-desc-title"><%=res.data.lives[d].title%></p>
+												<p class="xskc-desc-middle"><%=res.data.lives[d].short_description%></p>
+												<button onclick="seeLiveDetial(<%=res.data.lives[d].live_id%>)" style="cursor: pointer;">查看详情</button>
+											</div>
+										</div>
+									<%}%>
+								<%}else{%>
+									<div class="no-houner">
+										<img src="/img/empty.png" alt="">
+										<p>
+											暂无在线直播课
+										</p>
+									</div>
+								<%}%>
+							</div>
+							<div class="al-tab-pane xxkc" style="display:none" id="btnXI">
+							<%if(res.data.curriculum_offlines && res.data.curriculum_offlines != "" ){%>
+								<%for (let e = 0; e < res.data.curriculum_offlines.length; e++) { %>
+									<div class="min-lest">
+										<div class="xxkc-main">
+											<div class="xxkc-title">
+												<p><%=res.data.curriculum_offlines[e].title%></p>
+											</div>
+											<div class="xxkc-sec">
+												<p>
+													<%=res.data.curriculum_offlines[e].description%>
+												</p>
+												<!-- <div class="xxkc-icon">
+													<img style="width:14px" onclick="closeXXKC(<%=res.data.curriculum_offlines[e].id%>,this)" src="/img/Group 2 Copy.png" alt="">
+												</div> -->
+											</div>
+											<div class="table-main">
+												<table border="1">
+													<tr class="tb-title">
+														<th>课程名称</th>
+														<th>类型</th>
+														<th>讲师</th>
+														<th>上课地点</th>
+													</tr>
+													<%for (let y = 0; y < res.data.curriculum_offlines[e].temp_curriculums.length; y++) { %>
+													<tr>
+														<th><%=res.data.curriculum_offlines[e].temp_curriculums[y].title%></th>
+														<% if(res.data.curriculum_offlines[e].temp_curriculums[y].type == 1){ %>
+															<th>讲座</th>
+														<% }else{ %>
+															<th>实践</th>
+														<%}%>
+														<th><%=res.data.curriculum_offlines[e].temp_curriculums[y].name%></th>
+														<th><%=res.data.curriculum_offlines[e].temp_curriculums[y].class_address%></th>
+													</tr>
+													<%}%>
+												</table>
+											</div>
+										</div>
+									</div>
+										<%}%>
+									<%}else{%>
+										<div class="no-houner">
+											<img src="/img/empty.png" alt="">
+											<p>
+												暂无线下课
+											</p>
+										</div>
+									<%}%>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="detail-body-right" >
+						<div id="teacherName">
+								<div class="avator" id="avator"><img alt="" src="<%= res.data.organization.img_url %>"></div>
+								<p style='margin-top:10px;font-size: 20px;font-weight: bold;'><%= res.data.organization.title %></p>
+						</div>
+						<p class="txt" style="border-top: 1px solid #eeeeee;margin-top: 15px;">
+								<%= res.data.organization.description %>
+						</p>
+				</div>
+				<span></span>
+				<span class="justify-fix"></span>
+			</div>
+		</div>
+	</div>
+	<%if(doText == 'hc' || doText == 'alliancebrh'){%>
+		<% include ./component/footHc.html %>
+	<% }else{ %>
+		<% include ./component/footer.html %>
+	<%}%>
+</body>
+<script >
+	var productimg = document.getElementById("productimg");
+	var producttitle = document.getElementById("producttitle");
+	var description = document.getElementById("description");
+	var prices = document.getElementById("prices");
+	var producthtml = document.getElementById("producthtml");
+	var teacherName = document.getElementById("teacherName");
+	var avator = document.getElementById("avator");
+	var collect_img = document.getElementsByClassName("collect_img");
+	var collect_text = document.getElementsByClassName("collect_text");
+	var share_img = document.getElementsByClassName("share_img");
+	var share_text = document.getElementsByClassName("share_text");
+	var elTab = document.getElementsByClassName("al-tabs__item");
+	var elTabPane = document.getElementsByClassName("al-tab-pane");
+	var hounerswiper = document.getElementById("btnH");
+	var miancontainer = document.getElementsByClassName("al-tabs__content")[0];
+	var goleft = document.getElementById("goleft");
+	var colleLeft = document.getElementById("colleLeft");
+	var colleRight = document.getElementById("colleRight");
+	var houner_swiper = document.getElementsByClassName("houner_swiper");
+	function handleTab(tabs) {
+		for (let i = 0; i < elTab.length; i++) {
+			elTab[i].classList.remove("is-act")
+		}
+		tabs.classList.add("is-act")
+		for (let p = 0; p < elTabPane.length; p++) {
+			elTabPane[p].style.display = "none"
+		}
+		document.getElementsByClassName(tabs.id)[0].style.display="block"
+	}
+	function clickhide(b) {
+		if(document.getElementById(b).style.maxHeight == "1080px"){
+			document.getElementById(b).style.maxHeight = "0px"
+		}else{
+			document.getElementById(b).style.maxHeight = "1080px"
+		}
+	}
+	function collectImgOver(ids) {
+		ids.style.color = "#239BF9"
+		collect_img[0].src = "/img/favers3.png"
+	}
+	function collectImgOut(ids) {
+		ids.style.color = "#333333"
+		collect_img[0].src = "/img/favers2.png"
+	}
+	function collectClick(ids) {
+		ids.innerHTML = "已收藏"
+		ids.style.color = "#239BF9"
+		collect_img[0].src = "/img/favers3.png"
+		ids.onmouseover = "",
+		ids.onmouseout = ""
+	}
+	function shareImgOver(ids) {
+		ids.style.color = "#239BF9"
+		share_img[0].src = "/img/share2.png"
+	}
+	function shareImgOut(ids) {
+		ids.style.color = "#333333"
+		share_img[0].src = "/img/share.png"
+	}
+	function handleGo(){
+		let product_id = window.location.search.replace("?product_id=", "").replace("&user_id=",",").split(',')[0];
+		if(Cookies.get("<%= token %>")){
+			window.location.href = "/payment?product_id=" + product_id
+		}else{
+			window.location.href = "/login"
+		}
+	}
+	function seeCourseDetial(id) {
+		let product_id = window.location.search.replace("?product_id=", "").replace("&user_id=",",").split(',')[0];
+		let collections = getQueryString('collection_id')
+		<% if(res.data.collection){ %>
+			window.open("/classDetial?product_id=" + product_id + "&curriculum=" + id + "&collection_id=" + collections + "&product_name=<%= res.data.title%>&curriculum_name=<%= res.data.collection.detail.title%>" )
+		<% }else{ %>
+			window.open("/classDetial?product_id=" + product_id + "&curriculum=" + id + "&product_name=<%= res.data.title%>" )
+		<% } %>
+	}
+	function seeLiveDetial(id) {
+		let product_id = window.location.search.replace("?product_id=", "").replace("&user_id=",",").split(',')[0];
+		let collections = getQueryString('collection_id')
+		<% if(res.data.collection){ %>
+			window.open("/liveClass?product_id=" + product_id + "&liveid=" + id + "&collection_id=" + collections + "&product_name=<%= res.data.title%>&curriculum_name=<%= res.data.collection.detail.title%>" )
+		<% }else{ %>
+			window.open("/liveClass?product_id=" + product_id + "&liveid=" + id + "&product_name=<%= res.data.title%>" )
+		<% } %>
+	}
+	// function closeXXKC(id,imgs) {
+	// 	var isclo = document.getElementById("insai"+id)
+	// 	if (isclo.style.display  == "block") {
+	// 		isclo.style.display  = "none"
+	// 		imgs.src = "/img/Group 2 Copy.png"
+	// 	}else{
+	// 		isclo.style.display  = "block"
+	// 		imgs.src = "/img/untitled197.png"
+	// 	}
+	// }
+	function jumpKF() {
+		window.open('https://cschat-ccs.aliyun.com/index.htm?tntInstId=_1EpihUm&scene=SCE00004251')
+	}
+	getswiper();
+	hounerswiper.style.display = "none"
+	hounerswiper.style.height = "auto"
+	function goClass(id) {
+		window.location.href = "/onlineclass?product_id="+id+"&collection_id="+ getQueryString('collection_id')
+	}
+	function goCollection() {
+		window.location.href = "/classCollection?collection_id="+ getQueryString('collection_id')
+	}
+	var left = 0
+	function goToleft(number) {	
+		if (left != -262*(number - 2)) {
+			left += -262
+			goleft.style.left = left+"px"	
+		}
+		colleLeft.style.display = "block"
+		if (left == -262*(number - 2)) {
+			colleRight.style.display = "none"
+		}
+	}
+	function goToRight() {
+		if (left != 0) {
+			left += 262
+			goleft.style.left = left+"px"
+		}
+		colleRight.style.display = "block"
+		if (left == 0) {
+			colleLeft.style.display = "none"
+		}
+	}
+	function showLeftRight() {
+		colleLeft.style.display = "block"
+		colleRight.style.display = "block"
+	}
+	function hideLeftRight() {
+		colleLeft.style.display = "none"
+		colleRight.style.display = "none"
+	}
+	<% if(res.data.collection) {%>
+		function goBuyCollection() {
+			if(Cookies.get("<%= token %>")){
+				window.location.href = "/payment?collection_id=<%=res.data.collection.detail.id%>"
+			}else{
+				window.location.href = "/login"
+			}
+		}
+	<%}%>
+	for (let h = 0; h < houner_swiper.length; h++) {
+		let ewidth = houner_swiper[h].naturalWidth
+		let eheight = houner_swiper[h].naturalHeight
+		let numbs = 662/400
+		if (ewidth/eheight > numbs) {
+			houner_swiper[h].style.width = "662px"
+			houner_swiper[h].style.height = "auto"
+		}else{
+			houner_swiper[h].style.height = "400px"
+			houner_swiper[h].style.width = "auto"
+		}
+	}
+	function showHounerArrow(index){
+		document.getElementById("hleft"+index).style.display = "block"
+		document.getElementById("hright"+index).style.display = "block"
+	}
+	function hideHounerArrow(index){
+		document.getElementById("hleft"+index).style.display = "none"
+		document.getElementById("hright"+index).style.display = "none"
+	}
+	function changeImgType($event,type){
+		if (type == 1) {
+			$event.children[0].children[0].style.display = 'none'
+			$event.children[0].children[1].style.display = 'block'
+		} else {
+			$event.children[0].children[1].style.display = 'none'
+			$event.children[0].children[0].style.display = 'block'
+		}
+	}
+	function closeCourse(p){
+		document.getElementById('courseclose'+p).style.display = 'none'
+		document.getElementById('courseopen'+p).style.display = 'block'
+		document.getElementById('section'+p).style.display = 'none'
+		document.getElementById('coursetitle'+p).style.borderBottom = '1px solid #E7E7E7'
+	}
+	function openCourse(p){
+		document.getElementById('courseclose'+p).style.display = 'block'
+		document.getElementById('courseopen'+p).style.display = 'none'
+		document.getElementById('section'+p).style.display = 'block'
+		document.getElementById('coursetitle'+p).style.borderBottom = '1px solid #ffffff'
+	}
+	function closeProduct(d){
+		document.getElementById('openimg'+d).style.display = 'none'
+		document.getElementById('upimg'+d).style.display = 'block'
+		document.getElementById('xsproduct'+d).style.display = 'block'
+	}
+	function openProduct(d){
+		document.getElementById('openimg'+d).style.display = 'block'
+		document.getElementById('upimg'+d).style.display = 'none'
+		document.getElementById('xsproduct'+d).style.display = 'none'
+	}
+	function handleCourse(){
+		let product_id = window.location.search.replace("?product_id=", "").replace("&user_id=",",").split(',')[0];
+		if(Cookies.get("<%= token %>")){
+			<% if(res.data.pay_state == 1){ %>
+				Cookies.set("PRODUCTID",product_id)
+				window.location.href = '/index#/my-starts/course'
+			<% }else{ %>
+				alert('您未购买该课程！')
+			<% } %> 	
+		}else{
+			window.location.href = "/login"
+		}
+	}
+	breadTitle("bread",'<%= res.data.title%>')
+	<% if(res.data.collection){ %>
+		breadTitle("bread2",'<%= res.data.collection.detail.title%>')
+	<% } %> 
+</script>
+<% include ./component/islog.html %>
+<style>
+	.hounerwidth{
+		width: 100%;
+	}
+	.hounerheight{
+		height: 100%;
+	}
+	.houner_left{
+		width:24px;
+		height:24px;
+		background-image:url(/img/hounerleft.png);
+		left: 0;
+		background-size:auto;
+	}
+	.houner_right{
+		width:24px;
+		height:24px;
+		background-image:url(/img/hounerright.png);
+		right: 0;
+		background-size:auto;
+	}
+	.link-view{
+		padding: 20px 30px 19px 30px;
+		border-bottom: 1px solid #E7E7E7;
+	}
+    .link-title{
+      font-family: PingFangSC-Medium;
+      font-size: 18px;
+      letter-spacing: 0;
+      line-height: 24px;
+      font-weight: 900;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f0f7;
+      margin-bottom: 10px;
+	  color: #212121
+    }
+    .link-chapter{
+      border-bottom: 1px solid #f0f0f7;
+      margin-bottom: 10px;
+    }
+    .link-text{
+      font-family: PingFangSC-Medium;
+      font-size: 16px;
+      letter-spacing: 0;
+      line-height: 24px;
+      font-weight: 900;
+      margin-bottom: 10px;
+	  color: #212121
+    }
+    .link-group-name{
+      font-size: 14px;
+      letter-spacing: 0;
+      line-height: 24px;
+      margin-bottom: 10px;
+      margin-left: 20px;
+      cursor: pointer;
+	  color: #212121
+    }
+    .link-group-name:hover{
+      color: #239BF9
+    }
+</style>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>培训课程</title>
+    <script src="/static/js/swipermain.js"></script>
+    <script src="/static/js/qrcode.js"></script>
+    <link rel="stylesheet" href="/css/swiper.main.css">
+    <link rel="stylesheet" href="/css/classRoom.css">
+</head>
+<body onload="isIe()">
+    <%if(doText == 'hc' || doText == 'alliancebrh'){%>
+        <% include ./component/headHc.html %>
+    <% }else{ %>
+        <% include ./component/header.html %>
+    <%}%>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div onclick="hideoption()" class="content">
+        <%if(swiper.data&&swiper.data.length > 0){%>
+            <div class="banner">
+                <%if(swiper.data.length == 1){%>
+                    <img style="border-radius:8px;cursor:pointer;width: 100%;height: 100%;" src="<%=swiper.data[0].img_url%>" onclick="jumpweb('<%=swiper.data[0].target%>','<%=swiper.data[0].related_id%>','<%=swiper.data[0].default_redirect_url%>','<%=swiper.data[0].redirect_url%>')" alt="">
+                <% }else{ %>
+                    <% include ./component/swiper.html %>
+                <%}%>
+            </div>
+        <%}%>
+        <div class="recommend">
+            <div class="mw1440">
+                <div class="serach-img">
+                    <div id="first" class="recommend-img">
+                            <% for (let i = 0; i < res.data.length; i++) { %>
+                                <div class="recommend-img-box">
+                                        <div class="recommend-img-image">
+                                            <% if(res.data[i].type == 'product'){ %>
+                                                <% if(res.data[i].video_img) { %>
+                                                    <img onclick="openonlineclass(<%=res.data[i].id%>)" style=" width: 100%; height: 100%;" class="scanof" src="<%= res.data[i].video_img %>" alt="">
+                                                <% }else{ %>
+                                                    <img onclick="openonlineclass(<%=res.data[i].id%>)" style=" width: 100%; height: 100%;" class="scanof" src="<%= res.data[i].default[0] %>" alt="">
+                                                <% } %>
+                                            <% }else if(res.data[i].type == 'live'){ %>
+                                                <img onclick="jumpLive(<%=res.data[i].live_id%>)" style=" width: 100%; height: 100%;" class="scanof" src="<%= res.data[i].img_url %>" alt="">
+                                            <% }else{ %>
+                                                <img onclick="openCollections(<%=res.data[i].id%>)" style=" width: 100%; height: 100%;" class="scanof" src="<%= res.data[i].img_url %>" alt="">
+                                            <% } %>
+                                            <% if(res.data[i].type == 'live'){ %>
+                                                <% if(res.data[i].next_live_time != null){ %>
+                                                    <div class="live_left">
+                                                        <img src="/img/live.png" alt="">
+                                                        <p><%= res.data[i].next_live_time%></p>
+                                                    </div>
+                                                <% } %>
+                                            <% } %>
+                                        </div>
+                                        <div class="recommend-img-content">
+                                            <div class="recommend-content-left">
+                                                <div class="recommend-content-left-title">
+                                                    <% if(res.data[i].type == 'collection'){ %>
+                                                        <div class="recommend-content-left-title-allof">
+                                                            <p>集</p>
+                                                        </div>
+                                                    <% } %>
+                                                    <p><%= res.data[i].title%></p>
+                                                </div>
+                                                <div class="recommend-content-left-num"><%= res.data[i].short_description%></div>
+                                            </div>
+                                            <div class="recommend-content-right">
+                                                <div class="recommend-content-right-button">
+                                                    <% if(res.data[i].type == 'collection'){ %>
+                                                        <button onclick="openCollections(<%=res.data[i].id%>)">我要报名</button>
+                                                    <% }else if(res.data[i].type == 'live'){ %>
+                                                        <button onclick="jumpLive(<%=res.data[i].live_id%>)">我要报名</button>
+                                                    <% }else{ %>
+                                                        <% if(res.data[i].state == 4){ %>
+                                                            <button onclick="openonlineclass(<%=res.data[i].id%>)">课程入口</button>
+                                                        <% }else{ %>
+                                                            <button onclick="openonlineclass(<%=res.data[i].id%>)">我要报名</button>
+                                                        <% } %>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <% if(res.data[i].type == 'collection'){ %>
+                                            <div class="recommmend_middle_left">
+                                                <p style="font-size: 24px;margin-top: 7px;margin-bottom: 3px;"><%= res.data[i].product_num %></p>
+                                                <p style="font-size: 12px;">课件</p>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                            <%  }%>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <%if(doText == 'hc' || doText == 'alliancebrh'){%>
+            <% include ./component/footHc.html %>
+        <% }else{ %>
+            <% include ./component/footer.html %>
+        <%}%>
+</body>
+<style>
+    .min-select .select{
+        background: url('/img/Group 2 Copy.png') no-repeat scroll right center transparent !important;
+        background-position-x: 95% !important;
+    }
+</style>
+<script>
+    var option = document.getElementsByClassName("option")[0];
+    var titleId = document.getElementById('titleId');
+    var inputSerch = document.getElementById('searchText')
+    function hideoption() {
+        // option.style.display = "none"
+    }
+    function openonlineclass(a) {
+        if (Cookies.get("user_id")) {
+            let userId = Cookies.get("user_id")
+            window.location.href = "/onlineclass?product_id=" + a +"&user_id="+userId;
+        }else{
+            window.location.href = "/onlineclass?product_id=" + a +"&user_id=0";
+        }
+    }
+    function openCollections(a){
+        if (Cookies.get("user_id")) {
+            let userId = Cookies.get("user_id")
+            window.location.href = "/classCollection?collection_id=" + a +"&user_id="+userId;
+        }else{
+            window.location.href = "/classCollection?collection_id=" + a +"&user_id=0";
+        }
+    }
+    getswiper();
+    function handleSelect() {
+        event.stopPropagation();
+        if (option.style.display == "block") {
+            option.style.display = "none"
+        }else{
+            option.style.display = "block"
+        }
+    }
+    function handleChangeimg(imges) {
+        imges.src = '/img/searchblue.png'
+    }
+    function handleChangeimgs(imges) {
+        imges.src = '/img/found.png'
+    }
+    function handleOverVideo(video_id) {
+        document.getElementById('video'+video_id).style.display = 'block'
+    }
+    function handleOutVideo(video_id) {
+        document.getElementById('video'+video_id).style.display = 'none'
+    }
+    function jumpkefu(id){
+        window.location.href = "/onlineclass?product_id="+id+""  
+    }
+    function jumpweb(target,relatedId,defaultRedirectUrl,redirectUrl) {
+        switch (parseInt(target)) {
+            case 1:
+                window.location.href = "/liveSingleClass?liveid="+parseInt(relatedId)
+                break;
+            case 2:
+                window.location.href = "/onlineclass?product_id="+parseInt(relatedId)
+                break;
+            case 3:
+                window.location.href = "/classCollection?collection_id="+parseInt(relatedId)
+                break;
+            case 4:
+                window.location.href = "/newsDesc?news_id="+parseInt(relatedId)
+                break;
+            case 5:
+                switch (parseInt(defaultRedirectUrl)) {
+                    case 1:
+                        window.location.href = "/classRoom"
+                        break;
+                    case 2:
+                        window.location.href = "/newsDetial"
+                        break;
+                    case 3:
+                        window.location.href = "/aboutUs"
+                        break;
+                    case 4:
+                        window.location.href = "/aboutUs?about-us"
+                        break;
+                    case 5:
+                        window.location.href = "/aboutUs?fuwu"
+                        break;
+                    case 6:
+                        window.location.href = "/aboutUs?userNeedKnow"
+                        break;
+                    case 7:
+                        window.location.href = "/aboutUs?user-use"
+                        break;
+                }
+                break;
+            case 6:
+                const URL = (redirectUrl.includes('http://')||redirectUrl.includes('https://')) ? redirectUrl : 'http://' + redirectUrl
+                window.open(URL)
+                break;
+        }
+    }
+    function jumpLive(id){
+        window.location.href = '/liveSingleClass?liveid=' + id
+    }
+</script>
+<% include ./component/islog.html %>
+</html>

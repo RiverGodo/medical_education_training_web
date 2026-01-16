@@ -1,0 +1,56 @@
+<!-- <script type="text/javascript" src="/js/browser.min.js"></script> -->
+<!-- <script type="text/javascript" src="/js/browser-polyfill.min.js"></script> -->
+<!-- <script type="text/javascript" src="/static/js/es6-promise.auto.min.js"></script> -->
+<!-- <script type="text/javascript" src="/static/js/plugin-transform-runtime.js"></script> -->
+<script type="text/javascript" src="/js/polyfill.js"></script>
+<script src="/static/js/axios.main.js"></script>
+<script src="/js/ismain.js"></script>
+<script src="/js/mySwiper.js"></script>
+<script src="/js/login.js"></script>
+<script src="/static/js/js-cookie.js"></script>
+<script src="/js/loginWindow.js"></script>
+<script src="/js/queryString.js"></script>
+<script src="/js/bread.js"></script>
+<script src="/js/getCookies.js"></script>
+<script>
+    function isIe (){
+        var userAgent = navigator.userAgent; 
+        var ieTips = document.getElementById('ie-tips-id')
+        var isIE = userAgent.indexOf('MSIE') != -1; //判断是否IE<10浏览器  
+        var isIE11 = userAgent.indexOf('NET') > -1&&userAgent.indexOf('Trident') > -1 && userAgent.indexOf("rv") > -1; // IE 11
+        var isEdge = userAgent.indexOf("Edge") > -1 && !isIE;
+        var UA = navigator.userAgent.toLowerCase(); 
+        console.log(userAgent,'isEdge', isIE, 'isIE11', isIE11);
+        if(isIE || isIE11){
+            ieTips.style.display = 'flex'
+        }else if(isEdge){
+            var strStart = userAgent.indexOf('Edge');
+            var temp = userAgent.substring(strStart);
+            var broName = temp.split('/')[1];
+            console.log(broName, userAgent);
+            if(Number.parseInt(broName)<89){
+                ieTips.style.display = 'flex'
+            }
+        }else if (UA.indexOf('chrome') != -1) {
+            let ver = UA.match(/chrome\/([\d.]+)/)[1] || '';
+            console.log(ver, userAgent)
+            if(parseInt(ver) < 69){
+                ieTips.style.display = 'flex'
+            }
+        }
+        // QQBrowser QQ浏览器
+        // 360se 360安全浏览器
+        // se 2.x 搜狗浏览器
+    }
+</script>
+
+
+
+
+
+
+
+
+
+
+

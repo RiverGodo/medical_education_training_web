@@ -1,0 +1,155 @@
+.login-page-form {
+  margin-top: 78px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 115px;
+  width: 803px;
+  min-height: 610px;
+  position: relative;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+.login-page-form form {
+  text-align: center;
+}
+.login-page-form p {
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 40px;
+  margin-bottom: 60px;
+  font-family: Microsoft Yahei;
+  font-size: 36px;
+  color: #141111;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+.login-page-form .minding {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+}
+.login-page-form .el-form-item{
+  margin-bottom: 0 !important;
+}
+.login-page-form .el-form-item__content {
+  line-height: 0;
+}
+.login-page-form .el-form-item {
+  margin-bottom: 22px;
+}
+.login-page-form .el-form-item .el-input {
+  position: relative;
+  font-size: 14px;
+  width: 100%;
+}
+.login-page-form .el-form-item .el-input .el-input__inner {
+  border: 1px solid #e5e5e5;
+  padding: 3px 10px;
+  -webkit-transition: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+  -o-transition: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+  font-size: inherit;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  line-height: 1;
+  outline: 0;
+}
+.code-inputs{
+  width: 300px;
+  height: 50px;
+  display: block;
+  -webkit-border-radius: 0;
+  border-radius: 0;
+  font-size: 16px;
+  padding-left: 20px;
+  -webkit-border-radius: 2px;
+  border-radius: 2px;
+  background: #fafafa;
+}
+.code-item-view{
+  display: flex;
+  border: 1px solid #e5e5e5;
+  height: 50px;
+  border-radius: 2px;
+  background: #fafafa;
+}
+.login_send_sms{
+  width: 150px;
+  height: 32px;
+  display: block;
+  -webkit-border-radius: 0;
+  border-radius: 0;
+  font-size: 16px;
+  line-height: 32px;
+  border-left: 1px solid #e5e5e5;
+  font-family: PingFangSC-Regular;
+  font-size: 14px;
+  color: #239EFF;
+  margin: 9px 0;
+}
+.login-page-form form .input-inner{
+  width: 450px;
+  height: 50px;
+  display: block;
+  -webkit-border-radius: 0;
+  border-radius: 0;
+  margin: 0 auto;
+  background: #fafafa;
+  /* color: #999999; */
+  font-size: 16px;
+  padding-left: 20px;
+}
+.login-page-form form input:first-child {
+  margin-bottom: 10px;
+}
+.login-page-form .login-option {
+  width: 450px;
+  margin: 20px auto;
+  margin-top: 30px;
+  display: none;
+}
+.login-page-form .login-option > div {
+  display: inline-block;
+  float: right;
+}
+.login-page-form .login-option .no-account {
+  color: #000;
+  /* margin-right: 8px; */
+}
+.login-page-form .login-option a {
+  text-decoration: none;
+  color: #6ea2db;
+}
+.login-page-form .login-btn-minding {
+  width: 100%;
+  text-align: center;
+  margin-top: 30px;
+}
+.login-page-form .login-btn-minding button {
+  cursor: pointer;
+}
+.login-page-form .login-btn-minding .login-btn {
+  width: 180px;
+  height: 50px;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
+  margin-bottom: 30px;
+  font-size: 18px;
+}
+.login-page-form .login-btn-minding .el-button {
+  outline: none;
+}
+.login-page-form .login-btn-minding .el-button--primary {
+  color: #fff;
+  background-color: #20a0ff;
+  border-color: #20a0ff;
+}
+body {
+  font-family: Microsoft Yahei;
+}

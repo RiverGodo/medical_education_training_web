@@ -1,0 +1,114 @@
+<div :class="showScore === 1 ? 'score-tables-show' : showScore === -1 ? 'score-tables-hide' : ''" class="score-tables">
+   <div style="display: flex;width: 100%;height: 100%;">
+        <div @click="saveScore(true)" class="sc-left-close">
+            <img class="tabbar-hidden-img" src="/img/close-tab.png" alt="">
+        </div>
+        <div style="display: flex;flex-direction: column;flex: 1">
+            <div style="background:#F5F5F5;color: #333;" class="score-tabbar">
+                <div v-for="(t, i) in tabScoreList" :key="i" @click.stop="changeScoreTab(t.id)" class="score-catalog">
+                    <p class="score-catalog-text" :style="tabtype == t.id ? 'border-bottom: 3px solid #3DAAFF;' : ''" v-text="t.name"></p>
+                </div>
+            </div>
+            <div v-show="tabScoretype == 1" class="sc-content">
+                <div id="score-tables-id" class="score-main">
+                    <div v-if="scInfo" class="sc-tit">{{scInfo.title}}</div>
+                    <div class="sc-table" v-if="showScore === 1">
+                        <div style="display: flex">
+                            <div style="width: 143px" class="sc-item">项目</div>
+                            <div style="width: 300px" class="sc-item">内容</div>
+                            <div style="width: 60px" class="sc-item">满分</div>
+                            <div style="width: 60px" class="sc-item">得分</div>
+                        </div>
+                        <div v-for="(t,i) in scList" :key="i">
+                            <div style="background: #F0F0F7;" class="sc-title">{{t.title}}</div>
+                            <div style="display: flex" v-for="(it,j) in t.content_children" :key="j + 1000">
+                                <div style="width: 443px" class="sc-item2">{{it.content}}</div>
+                                <div style="width: 60px;text-align: center;" class="sc-item">{{it.full_score}}</div>
+                                <div style="width: 60px" class="sc-item">
+                                    <!-- <select @change="isScFinsh1($event, i, j, it.full_score)" class="sc-input ivu-select" v-model="it.examiner_answer_score">
+                                        <option class="score-select-item" v-for="(n, s) in selectNums" :value="n" :key="s">{{n}}</option>
+                                    </select>  -->
+                                    <!-- isDisableScore -->
+                                    <input v-if="isDisableScore" disabled="disabled" v-model.number="it.examiner_answer_score" class="sc-dis-input" type="number" /> 
+                                    <!-- <div v-if="!isDisableScore" style="display:block;" class="sc-input-default" :class="info_score_state&&it.examiner_answer_score!=it.answer_score ? 'input-color-red' : 'input-color-default'" @click="setFocusScore($event, 'scoreInputId' + i + j)">{{it.examiner_answer_score}}</div> -->
+                                    <input v-else :class="info_score_state&&it.examiner_answer_score!=it.answer_score ? 'input-color-red' : 'input-color-default'" @input="isScFinsh1($event, i, j, it.full_score)" v-model.number="it.examiner_answer_score" class="sc-input" max="100" type="number" />  
+                                </div>
+                            </div>
+                            <div style="display: flex" v-for="(it,j) in t.children" :key="j + 10000">
+                                <div style="display: flex" v-if="it.children.length>0">
+                                    <div style="width: 72px" class="sc-item sc-text-center">{{it.title}}</div>
+                                    <div>
+                                        <div style="display: flex;" v-for="(item, k) in it.content_children" :key="k + 3000">
+                                            <div style="width: 371px" class="sc-item2">{{item.content}}</div>
+                                            <div style="width: 60px;text-align: center;" class="sc-item">{{item.full_score}}</div>
+                                            <div style="width: 60px" class="sc-item">
+                                                <!-- <select @change="isScFinsh2($event, i, j, k, item.full_score)" class="sc-input ivu-select" v-model="item.examiner_answer_score">
+                                                    <option class="score-select-item" v-for="(n, s) in selectNums" :value="n" :key="s + 1000">{{n}}</option>
+                                                </select> -->
+                                                <input v-if="isDisableScore" disabled="disabled" v-model.number="item.examiner_answer_score" class="sc-dis-input" type="number" /> 
+                                                <input v-else :class="info_score_state&&item.examiner_answer_score!=item.answer_score ? 'input-color-red' : 'input-color-default'" @input="isScFinsh2($event, i, j, k, item.full_score)" v-model.number="item.examiner_answer_score" class="sc-input" max="100" type="number" />  
+                                            </div>
+                                        </div>
+                                        <div style="display: flex" v-for="(itc, m) in it.children" :key="m + 30000">
+                                            <div style="width: 71px" class="sc-item sc-text-center">{{itc.title}}</div>
+                                            <div>
+                                                <div style="display: flex" v-for="(itx, k) in itc.content_children" :key="k + 5000">
+                                                    <div style="width: 301px" class="sc-item2">{{itx.content}}</div>
+                                                    <div style="width: 60px;text-align: center;" class="sc-item">{{itx.full_score}}</div>
+                                                    <div style="width: 60px" class="sc-item">
+                                                        <!-- <select @change="isScFinsh3($event, i, j, k, m, itx.full_score)" class="sc-input ivu-select" v-model="itx.examiner_answer_score">
+                                                            <option class="score-select-item" v-for="(n, s) in selectNums" :value="n" :key="s + 20000">{{n}}</option>
+                                                        </select> -->
+                                                        <input v-if="isDisableScore" disabled="disabled" v-model.number="itx.examiner_answer_score" class="sc-dis-input" type="number" /> 
+                                                        <input v-else :class="info_score_state&&itx.examiner_answer_score!=itx.answer_score ? 'input-color-red' : 'input-color-default'" @input="isScFinsh3($event, i, j, m, k, itx.full_score)" v-model.number="itx.examiner_answer_score" class="sc-input" max="100" type="number" />  
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-else style="display: flex">
+                                    <div style="width: 143px" class="sc-item sc-text-center">{{it.title}}</div>
+                                    <div style="display: flex; flex-direction: column;">
+                                    <div style="display: flex;" v-for="(item, k) in it.content_children" :key="k + 60000">
+                                        <div style="width: 300px" class="sc-item2">{{item.content}}</div>
+                                        <div style="width: 60px;text-align: center;" class="sc-item">{{item.full_score}}</div>
+                                        <div style="width: 60px" class="sc-item">
+                                            <!-- <select @change="isScFinsh2($event, i, j, k, item.full_score)" class="sc-input ivu-select" v-model="item.examiner_answer_score">
+                                                <option class="score-select-item" v-for="(n, s) in selectNums" :value="n" :key="s + 1000">{{n}}</option>
+                                            </select> -->
+                                            <input v-if="isDisableScore" disabled="disabled" v-model.number="item.examiner_answer_score" class="sc-dis-input" type="number" /> 
+                                            <input v-else :class="info_score_state&&item.examiner_answer_score!=item.answer_score ? 'input-color-red' : 'input-color-default'" @input="isScFinsh2($event, i, j, k, item.full_score)" v-model.number="item.examiner_answer_score" class="sc-input" max="100" type="number" />  
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="scInfo" style="display: flex">
+                            <div style="width: 443px" class="sc-item">合计</div>
+                            <div style="width: 60px" class="sc-item">{{scInfo.full_score_num}}</div>
+                            <div style="width: 60px" class="sc-item">{{scoreResultData}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="score-foot">
+                    <div v-if="scInfo">
+                        <div>
+                            总计：{{scInfo.question_count}}题，
+                            通过标准：
+                            <span v-if="scInfo.pass_mode == 1 || scInfo.pass_mode == 2 ">标准分±{{scInfo.float_score_num}}之内</span>
+                            <span v-if="scInfo.pass_mode == 2">、</span>
+                            <span v-if="scInfo.pass_mode === 0 || scInfo.pass_mode == 2 ">{{scInfo.pass_count}}题</span>
+                        </div>
+                        <div v-if="info_score_state" style="color:red;margin-top:5px;">注：红色字体表示试卷内该试题作答错误</div>
+                    </div>
+                    <button v-if="!isDisableScore" class="score-save" @click="saveScore(false)" >{{isFinishScore ? '提交': '保存'}}</Button>
+                </div>
+            </div>
+            <div style="height: 100%;overflow-y: auto;width: 100%;background-color: #fff;" v-show="tabScoretype == 2"><% include ./asking-notes.html %></div>
+            <div style="height: 100%;overflow-y: auto;width: 100%;background-color: #fff;" v-show="tabScoretype == 3"><% include ./asking-notes.html %></div>
+        </div>
+   </div>
+</div>
+

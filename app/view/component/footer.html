@@ -1,0 +1,97 @@
+<div class="footer-container">
+    <div class="footer-top">
+        <div style="margin-right: 44px" class="top-left top">
+            <p class="title"> 技术支持 </p>
+            <p>Tech Support</p>
+            <div style="display: flex;align-items: center;margin-top: 37px" class="main right">
+                <img style="width: 38px;height:38px;margin-right:10px" src="/img/logo.png" alt="">
+                <p>九划医学教育平台</p>
+            </div>
+        </div>
+        <div class="top-cen top">
+            <p class="title"> 联系我们 </p>
+            <p>Contact us</p>
+            <div class="main left">
+                <div>
+                    <img style="margin-right: 6px;" src="/img/phone.png" alt=""> <span id="foot-phone"></span>
+                </div>
+                <div>
+                    <img src="/img/email.png" alt=""> <span id="nine-plans-ducation-id"></span>
+                </div>
+                <div>
+                    <img style="margin-right: 10px;" src="/img/local.png" alt=""> <span id="foot-address"></span>
+                </div>
+            </div>
+
+        </div>
+        <div class="top-right top">
+            <p class="title"> 关于我们 </p>
+            <p>Follow Us</p>
+            <div style="display:flex;align-items: flex-end;position: relative;">
+                <div style="margin-top:10px" class="main cen">
+                    <div>
+                        <a href="/aboutUs?join-us">关于我们</a>
+                        <a style="margin-left:30px" href="/aboutUs?fuwu">服务条款</a>
+                    </div>
+                    <div>
+                        <a href="/aboutUs?about-us">九划教育</a>
+                        <a style="margin-left:30px" href="/aboutUs?userNeedKnow">隐私声明</a>
+                    </div>
+                    <div>
+                        <a target="_blank" id="foot-platform-url" href=""></a>
+                        <a style="margin-left:30px" href="/aboutUs?user-use">使用说明</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="ewm">
+            <div class="ewm-main1">
+                <div id="home-qrcode"></div>
+                <p style="margin-top: 5px">移动网址</p>
+            </div>
+        </div>
+    </div>
+    <div class="footer_end">
+        <p>网络科技有限公司版权所有&nbsp;&nbsp; | &nbsp;&nbsp;Copyrlght © 2019ICP备号</p>
+    </div>
+</div>
+<script>
+    let mobileQrcodes = new QRCode(document.getElementById("home-qrcode"), {
+        width : 90,
+        height : 90
+    });
+    let mobileQrcodeUrl = ''
+    <% if(env == 'prod'){ %>
+        mobileQrcodeUrl = "http://" + sub + ".metm.9mededu.com/index";
+    <% } else if(env == 'portal'){ %>
+        mobileQrcodeUrl = "http://" + sub + ".metm.9mededu.com/index";
+    <% }else{ %>
+        mobileQrcodeUrl = "http://" + sub + ".m.met.physicianedu.com/index";
+    <% } %>
+	mobileQrcodes.makeCode(mobileQrcodeUrl);
+    let setDomainInfoFoot = () => {
+        axios
+            .post(apiurl + "/user/getDomainInfo", {domain: sub})
+            .then(function (res) {
+                if(res.data.res_code === -11){
+                    window.location.href = '/stop'
+                }
+                if (res.data.res_code == 1) {
+                    let footPhone = document.getElementById('foot-phone')
+                    let footUrl = document.getElementById('foot-platform-url')
+                    let footAddress = document.getElementById('foot-address')
+                    let ninePlansDucation = document.getElementById('nine-plans-ducation-id')
+                    const {phone, address, title, id, follow_us, domain} = res.data.data
+                    footPhone.innerText = title + '：' + phone
+                    footAddress.innerText = title + '：' + address
+                    ninePlansDucation.innerText = domain == 'z2yy' ? '临床技能培训中心：monipeixunzhongxin@163.com' : '九划教育：jiuhuayx@9linetech.com'
+                    if(follow_us){
+                        let {title, url} = JSON.parse(follow_us)
+                        footUrl.href = url
+                        footUrl.innerText = title
+                    }
+                }
+            });
+    }
+    setDomainInfoFoot()
+</script>

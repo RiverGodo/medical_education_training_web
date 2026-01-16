@@ -1,0 +1,32 @@
+<script>
+    islog();
+    function islog() {
+        var headerimg = document.getElementById("headerimg")
+        var ismseeage = document.getElementById("ismseeage")
+        var isheader = document.getElementsByClassName("header-right")[0]
+        var headeroutimg = document.getElementsByClassName("header-img")[0]
+        var newpoint = document.getElementById("newpoint")
+        var messagenumber = document.getElementById("message_number")
+        if (Cookies.get("<%= token %>")) {
+            if(newpoint) newpoint.style.display = "block";
+            if(ismseeage) ismseeage.style.display = 'block';
+            if (isheader) {
+                isheader.style.display = 'none'
+                if(headeroutimg) headeroutimg.style.display = 'block'
+            }else{
+                if(headeroutimg) headeroutimg.style.display = 'block'
+            }
+            var add = Cookies.get("head_img_url")
+            if(add){
+                if(headerimg) headerimg.src = decodeURIComponent(add);
+            }
+            if (Cookies.get('new_msg') != 0 && Cookies.get('new_msg') != undefined) {
+                messagenumber.style.display = "block"
+                messagenumber.innerHTML = Cookies.get('new_msg')
+            }
+        } else {
+            isheader.style.display = 'block'
+            headeroutimg.style.display = 'none'
+        }
+    }
+</script>

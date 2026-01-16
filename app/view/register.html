@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>免费注册</title>
+    <link rel="stylesheet" href="/css/register.css">
+    <script src="/static/js/qrcode.js"></script>
+</head>
+<body onload="isIe()">
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div class="login-page-form el-row resing">
+        <p>用户注册</p>
+        <form class="el-form">
+            <div class="el-form-item">
+                <div class="el-form-item__content">
+                    <div class="el-input">
+                        <input autocomplete="off" placeholder="注册手机号" type="text" rows="2" validateevent="true"
+                            class="el-input__inner" id="usn">
+                    </div>
+                </div>
+            </div>
+            <div class="el-form-item sms_code">
+                <div class="el-form-item__content el-inner">
+                    <div>
+                        <div class="el-input">
+                            <input autocomplete="off" placeholder="手机验证码" type="text" rows="2" validateevent="true"
+                                class="el-input__inner textinner" style="width: 285px" id="sms">
+                        </div>
+                        <button type="button" id="sendSms" class="el-button send-btn el-button--default">
+                            <span id="waitsend1" onclick="sendsms()">发送验证码</span>
+                            <span id="waitsend2" style="display: none"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="el-form-item">
+                <div class="el-form-item__content">
+                    <div class="el-input">
+                        <input autocomplete="on" placeholder="设置6-12位密码" type="password" rows="2" validateevent="true"
+                            class="el-input__inner" id="pwd">
+                    </div>
+                </div>
+            </div>
+        </form>
+        <div class="resing">
+            <div class="login-option">
+                <div>
+                    <a href="" class="no-account">已有账号？</a>
+                    <a href="/login" class="free-register">手机号登录</a>
+                </div>
+            </div>
+            <div class="login-btn-resing">
+                <button onclick="beforeSubmit()" type="button" class="el-button login-btn el-button--primary">
+                    <span>完成</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <% include ./component/footer.html %>
+</body>
+<script>
+    var user = document.getElementById("usn")
+    var sms = document.getElementById("sms");
+    var pwd = document.getElementById("pwd");
+    var waitsend1 = document.getElementById("waitsend1")
+    var waitsend2 = document.getElementById("waitsend2")
+    var sendSms = document.getElementById("sendSms")
+    var countdown = 60
+    function sendsms() {
+        if (user.value.length > 0) {
+            if (user.value.trim().length != 11) {
+                alert('请输入11位手机号', '提示', { confirmButtonText: '确定' });
+                return false;
+            }
+        } else {
+            alert('请输入手机号!', '提示', { confirmButtonText: '确定' });
+            return false;
+        }
+        if (countdown == 0) {
+            user.removeAttribute("disabled")
+            user.style.cursor = "pointer"
+            sendSms.style.color = "#239bf9"
+            sendSms.style.border = "1px solid #239bf9"
+            sendSms.style.cursor = "pointer"
+            waitsend1.style.display = "block"
+            waitsend2.style.display = "none"
+            countdown = 60;
+        } else {
+            if (countdown == 60) {
+                issendsms()
+                sendSms.style.color = "#bbbbbb"
+                sendSms.style.border = "1px solid #bbbbbb"
+                sendSms.style.cursor = "no-drop"
+                user.style.cursor = "no-drop"
+                user.setAttribute("disabled", "disabled")
+            }
+            waitsend1.style.display = "none"
+            waitsend2.style.display = "block"
+            waitsend2.innerHTML = "已发送(" + countdown + "s)";
+            countdown--;
+            setTimeout(function () {
+                sendsms()
+            }, 1000)
+        }
+    }
+    function issendsms() {
+        axios.post(apiurl+"/user/sendSms", {
+            phone: user.value,
+            type:1
+        }).then(function (res) {
+            if (res.data.res_code != 1) alert(res.data.msg)
+        })
+    }
+    function beforeSubmit() {
+        event.preventDefault();
+        if (user.value.length > 0) {
+            if (user.value.trim().length != 11) {
+                alert('请输入11位手机号', '提示', { confirmButtonText: '确定' });
+                return false;
+            }
+        } else {
+            alert('请输入手机号!', '提示', { confirmButtonText: '确定' });
+            return false;
+        }
+        if (pwd.value.length > 0) {
+            var reg2 = new RegExp(/^[a-zA-Z0-9_]*$/);
+            if (pwd.value.length < 6 || pwd.value.length > 12) {
+                alert('密码长度必须为6-12位', '提示', { confirmButtonText: '确定' });
+                return false;
+            }
+            if (!reg2.test(pwd.value)) {
+                alert('密码中只能包含英文字母，数字', '提示', { confirmButtonText: '确定' });
+                return false;
+            }
+        } else {
+            alert('请输入密码!', '提示', { confirmButtonText: '确定' });
+            return false;
+        }
+        axios.post(apiurl+'/user/regist', {
+                phone: user.value,
+                password: pwd.value,
+                repwd: pwd.value,
+                organization_id: +localStorage.getItem('MechanismIds'),
+                sms_code: sms.value,
+                from: 'web',
+            }).then(function (res) {
+                if (res.data.res_code == 1) {
+                    axios.post('/userlogin',{
+                        username: user.value,
+                        password: pwd.value,
+                        type:1
+                    }).then(function (res) {
+                        if(res.data.res_code === 1){
+                            localStorage.setItem("nick_name",res.data.nick_name);
+                            window.location.href = "/";
+                        }else{
+                            alert(res.data.msg);
+                            pwd.value = "";
+                        }
+                    }).catch(function(error) { 
+                        console.log(error); 
+                    });  
+                } else {
+                    alert(res.data.msg)
+                }
+            })
+            .catch(function (error) {
+                console.log(error);
+            });
+    }
+</script>
+</html>

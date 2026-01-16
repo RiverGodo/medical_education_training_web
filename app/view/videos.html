@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html style="height:100%" lang="en">
+<head>
+    <script src="/static/js/vue.main.js"></script>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <script src="/static/js/qrcode.js"></script>
+    <script src="/static/js/echarts.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/iview/3.5.4/iview.min.js"></script>
+    <script src="/js/arabiaToSimplifiedChinese.js"></script>
+    <script src="/js/delCookies.js"></script>
+    <title>课程视频</title>
+    <link rel="stylesheet" href="/css/videos.css">
+    <link rel="stylesheet" href="/css/score-tables.css">
+    <link rel="stylesheet" href="/css/asking-notes.css">
+    <link href="https://cdn.bootcdn.net/ajax/libs/iview/3.5.4/styles/iview.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://g.alicdn.com/de/prismplayer/2.9.3/skins/default/aliplayer-min.css" />
+    <script type="text/javascript" charset="utf-8" src="https://g.alicdn.com/de/prismplayer/2.9.3/aliplayer-min.js"></script>
+    <script charset="utf-8" src="https://player.alicdn.com/aliplayer/presentation/js/aliplayercomponents.min.js"></script>
+</head>
+<body>
+    <div style="height: 100%;" id="app">
+        <div style="height: 100%;" :style="`background-color: ${isActivBgWhite ? '#333' : '#131313'};`">
+                <div id="elmessage" style="display: none" class="elmessage">
+                    <img src="/img/classisfinish.png" alt="">
+                    <p>评价成功！</p>
+                </div>
+                <div class="video-header">
+                    <div :style="`background: ${isActivBgWhite ? '#3DAAFF' : '#1e1e1e'};`" class="header-view">
+                        <div v-if="isActivBgWhite" onclick="goback()" class="backcenter-white">
+                            <img :src="isActivBgWhite ? '/img/video-back-white.png' : '/img/videoback.png'" alt="">
+                            <p style="color: #fff;">返回学习中心</p>
+                        </div>
+                        <div v-else onclick="goback()" onmouseover="gobackover(this)" onmouseout="gobackout(this)" class="backcenter">
+                            <img src="/img/videoback.png" alt="">
+                            <p style="color: #999;">返回学习中心</p>
+                        </div>
+                        <div class="header-middle">
+                            <div>
+                                <div class="middle-righrt">
+                                    <span class="title-top" style="padding-right:21px" id="title-top">
+                                        <%= res.data.product_info.title %>
+                                    </span>
+                                    <Poptip class="head-introduces-pop" :width="264" trigger="hover">
+                                        <div v-if="isActivBgWhite" class="head-introduces-white">
+                                            <img class="head-introduces-white-img" src="/img/ins.png" /><span style="text-decoration: underline;">简介</span>
+                                        </div>
+                                        <div v-else class="head-introduces"><img src="/img/ask/introduce.png" /> 简介</div>
+                                        <div class="introduces-title" slot="title">简介</div>
+                                        <div slot="content">
+                                            <div class="head-descriptions"><%= res.data.product_info.short_description %></div>
+                                        </div>
+                                    </Poptip>
+                                </div>
+                            </div>
+                            <div class="middle-left">
+                                <div style="position: absolute; right: 70px;" class="header-img" onmouseover="hadleout()" onmouseout="handlehide()">
+                                    <img id="headerimg" src="/img/default-header.jpg" alt="">
+                                    <div class='popup' style="display: none">
+                                        <a href="index#/my-starts/course">
+                                            <h4>我的培训</h4>
+                                        </a>
+                                        <a href="index#/personal-info">
+                                            <h4>个人中心</h4>
+                                        </a>
+                                        <a href="/">
+                                            <h4 onclick="handlelogout()">退出账号</h4>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="middle-video" :style="`background-color: ${isActivBgWhite ? '#333' : '#1e1e1e'};`">
+                    <div class="video-main">
+                        <div class="prism-player" id="player-con"></div>
+                    </div>
+                    <div class="open-tab-view" onclick="handleclose()" id="clickbtn">
+                        <img class="tabbar-hidden-img open-tab-view-img" src="/img/close-tab.png" alt="">
+                        <span class="open-tab-text">播放列表</span>
+                    </div>
+                    <div :style="`${tabbarViewStyle}background: ${isActivBgWhite ? '#fff' : '#282828'};color: ${isActivBgWhite ? '#333' : '#fff'};`" class="video-course" id="tabbar">
+                        <div v-if="isShowTabbarClose" :style="`background: ${isActivBgWhite ? '#D2D2D2' : '#fff'};`" class="tabbar-hidden" style="cursor: pointer;z-index: 1;" onclick="handleclose()">
+                            <img class="tabbar-hidden-img" src="/img/close-tab.png" alt="">
+                        </div>
+                        <div v-if="tabList.length>0&&showScore!=1" :style="`background: ${isActivBgWhite ? '#F5F5F5' : '#333'};color: ${isActivBgWhite ? '#333' : '#fff'};`" class="video-tabbar">
+                            <div v-for="(t, i) in tabList" :key="i" >
+                                <div @click.stop="changeTab(t.id)" class="catalog">
+                                    <div v-if="t.id == 2&&isQaTips" :style="`background: ${isActivBgWhite ? '#F5F5F5' : '#333'}`">
+                                        <Tooltip theme="light" always placement="bottom">
+                                            <p :style="tabtype == t.id ? 'border-bottom: 1px solid #3DAAFF' : ''" v-text="t.name"></p>
+                                            <div style="padding: 13px 5px; font-size: 16px; color: #333;line-height: 28px;" slot="content">
+                                                <p style="color:#3DAAFF">点击问答，可以向授课老师提问</p>
+                                                <div style="display: flex;justify-content: center;">
+                                                    <div style="border: 1px solid #3DAAFF; width: 100%; height: 35px;color: #3DAAFF;text-align: center;line-height: 35px;border-radius: 4px;" @click.stop="knowsTips(2)">好的</div>
+                                                </div>
+                                            </div>
+                                        </Tooltip>
+                                    </div>
+                                    <div v-else-if="t.id == 3&&isNoteTips" :style="`background: ${isActivBgWhite ? '#F5F5F5' : '#333'}`">
+                                        <Tooltip theme="light" always placement="bottom-end">
+                                            <p :style="tabtype == t.id ? 'border-bottom: 1px solid #3DAAFF' : ''" v-text="t.name"></p>
+                                            <div style="padding: 13px 5px; font-size: 16px; color: #333;line-height: 28px;" slot="content">
+                                                <p style="color:#3DAAFF">点击笔记，可以记录学习心得</p>
+                                                <div style="display: flex;justify-content: center;">
+                                                    <div style="border: 1px solid #3DAAFF; width: 100%; height: 35px;color: #3DAAFF;text-align: center;line-height: 35px;border-radius: 4px;" @click.stop="knowsTips(3)">好的</div>
+                                                </div>
+                                            </div>
+                                        </Tooltip>
+                                    </div>
+                                    <p v-else :style="tabtype == t.id ? 'border-bottom: 3px solid #3DAAFF;' : ''" v-text="t.name"></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="tabtype == 1" id="catalog-main" onscroll="setScrollHeight()" style="height: 93%;overflow-y: scroll;width: 100%">
+                            <div class="detail-maintitle">
+                                <h2 :style="`color: ${isActivBgWhite ? '#333' : '#fff'};`" id="title-middle">
+                                    《<%= res.data.product_info.title %>》
+                                </h2>
+                            </div>
+                            <div class="detail-main" id="maindetail">
+                                <% for (let u = 0; u < res.data.curriculum_detail.length; u++) { %>
+                                    <div :class="isActivBgWhite ? 'detail-main-product-white' : 'detail-main-product'">
+                                        <div class="detail-main-product-name" :style="`background: ${isActivBgWhite ? '#E5E5E5' : '#282828'}`">
+                                            <span class="course-views-lock-<%= res.data.curriculum_detail[u].is_lock %>" style="font-size: 14px;"><%=res.data.curriculum_detail[u].title %></span>
+                                        </div>
+                                        <% for (let i = 0; i < res.data.curriculum_detail[u].chapter_list.length; i++) { %>
+                                            <div class="detail-main-classtitle" :style="`background: ${isActivBgWhite ? '#fff' : '#282828'}`">
+                                                <div v-show="<%= res.data.curriculum_detail[u].show_mode %> == 0"  class="detail-main-title" style="cursor: pointer;" onclick="hanleclose('<%=i%>',this)">
+                                                    <span class="catcalog-views-lock-<%= res.data.curriculum_detail[u].chapter_list[i].is_lock %>" style="font-family: PingFangSC-Medium;"><%=res.data.curriculum_detail[u].chapter_list[i].group_name %></span>
+                                                    <img id="img<%=i%>" src="/img/arrow2.png" alt="">
+                                                </div>
+                                                <div :class="isActivBgWhite ? 'catcalog-item-border' : ''">
+                                                    <div class="detail-main-classname" :style="`background: ${isActivBgWhite ? '#fff' : '#282828'}`" >
+                                                        <% for (let j = 0; j < res.data.curriculum_detail[u].chapter_list[i].children.length; j++) { %>
+                                                            <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].type == 0) { %>
+                                                                <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock == true) { %>
+                                                                    <div @click="unlockNoPlay('<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%>', 
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].type%>')">
+                                                                        <div
+                                                                            :class="`video_title video_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>-white-${isActivBgWhite}`">
+                                                                            <img src="/img/select1.png" alt="">
+                                                                            <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                                class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %> "
+                                                                                id="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>">
+                                                                                <%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>
+                                                                            </p>
+                                                                        </div>
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type == 1&&res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen == 1) { %>
+                                                                            <div :class="isActivBgWhite ? 'unlock-time-text-white' : 'unlock-time-text'">课程学习开放时间：<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%></div>
+                                                                        <% }%>
+                                                                    </div>
+                                                                    <% }else{ %>
+                                                                    <div
+                                                                        :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'video-view-item' : ''}`"
+                                                                        class="video_title video_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>">
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 0) {%>
+                                                                            <img v-if="activeCataLogFinish1.includes(<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>)" class="issee" class="" src="/img/state1.png" alt="">
+                                                                            <img v-else class="nosee" src="/img/state0.png" alt="">
+                                                                        <% }else if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 1) { %>
+                                                                            <img class="issee" class="" src="/img/state1.png" alt="">
+                                                                        <% }else{ %>
+                                                                            <img class="allsee" src="/img/state2.png" alt="">
+                                                                        <% } %>
+                                                                        <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                            :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'video-item-text' : isActivBgWhite ? 'catcalog-item-text-white' : 'catcalog-item-text'}<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>`"
+                                                                            class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %> title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>"
+                                                                            id="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>"
+                                                                            @click="getItemData(<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>,<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>, 0 ,'<%=res.data.curriculum_detail[u].chapter_list[i].children[j].next_catalog_id %>', '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].position%>','<%=res.data.curriculum_detail[u].chapter_list[i].children[j].curriculum_id%>') ">
+                                                                            <%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>
+                                                                        </p>
+                                                                    </div>
+                                                                <% } %>
+                                                            <% }else if (res.data.curriculum_detail[u].chapter_list[i].children[j].type == 1) { %>
+                                                                <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock == true) { %>
+                                                                    <div @click="unlockNoPlay('<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%>', 
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].type%>')">
+                                                                        <div
+                                                                            :class="`test_title test_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>-white-${isActivBgWhite}`">
+                                                                            <img src="/img/select1.png" alt="">
+                                                                            <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                                class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>"
+                                                                                id="a<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>" >
+                                                                                随堂测验：<%= res.data.curriculum_detail[u].chapter_list[i].children[j].group_name %>
+                                                                            </p>
+                                                                        </div>
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type == 1&&res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen == 1) { %>
+                                                                            <div :class="isActivBgWhite ? 'unlock-time-text-white' : 'unlock-time-text'">测验开放时间：<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%></div>
+                                                                        <% }%>
+                                                                    </div>
+                                                                <% }else{ %>
+                                                                    <div :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'test-view-item' : ''}`"
+                                                                        class="test_title test_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>">
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 0) {%>
+                                                                            <img v-if="activeCataLogFinish1.includes(<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>)" class="issee" class="" src="/img/state1.png" alt="">
+                                                                            <img v-else class="nosee" src="/img/state0.png" alt="">
+                                                                        <% } else if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 1) { %>
+                                                                            <img class="issee" src="/img/state1.png" alt="">
+                                                                        <% }else{ %>
+                                                                            <img class="allsee" src="/img/state2.png" alt="">
+                                                                        <% } %>
+                                                                        <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                            :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'test-item-text' : isActivBgWhite ? 'catcalog-item-text-white' : 'catcalog-item-text'}<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>`"
+                                                                            class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %> title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>"
+                                                                            id="a<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>"
+                                                                            @click="getvidetest(<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>,<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>,<%= res.data.curriculum_detail[u].chapter_list[i].children[j].type %>, <%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>, <%= res.data.curriculum_detail[u].chapter_list[i].children[j].next_catalog_id?res.data.curriculum_detail[u].chapter_list[i].children[j].next_catalog_id:0 %>,'<%=res.data.curriculum_detail[u].chapter_list[i].children[j].curriculum_id%>') ">
+                                                                            随堂测验：<%= res.data.curriculum_detail[u].chapter_list[i].children[j].group_name %>
+                                                                        </p>
+                                                                    </div>
+                                                                <% } %>
+                                                            <% }else if (res.data.curriculum_detail[u].chapter_list[i].children[j].type == 2) { %>
+                                                                <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock == true) { %>
+                                                                    <div @click="unlockNoPlay('<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%>', 
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].type%>')">
+                                                                        <div
+                                                                            :class="`test_title case_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>-white-${isActivBgWhite}`">
+                                                                            <img src="/img/select1.png" alt="">
+                                                                            <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                                class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>"
+                                                                                id="a<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>">
+                                                                                情景案例：<%= res.data.curriculum_detail[u].chapter_list[i].children[j].group_name %>
+                                                                            </p>
+                                                                        </div>
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type == 1&&res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen == 1) { %>
+                                                                            <div :class="isActivBgWhite ? 'unlock-time-text-white' : 'unlock-time-text'">案例开放时间：<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%></div>
+                                                                        <% }%>
+                                                                    </div>
+                                                                <% }else{ %>
+                                                                    <div :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'case-view-item' : ''}`"
+                                                                        class="test_title case_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>">
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 0) {%>
+                                                                            <img v-if="activeCataLogFinish1.includes(<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>)" class="issee" class="" src="/img/state1.png" alt="">
+                                                                            <img v-else class="nosee" src="/img/state0.png" alt="">
+                                                                        <% } else if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 1) { %>
+                                                                            <img class="issee" src="/img/state1.png" alt="">
+                                                                        <% }else{ %>
+                                                                            <img class="allsee" src="/img/state2.png" alt="">
+                                                                        <% } %>
+                                                                        <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                            :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'case-item-text' : isActivBgWhite ? 'catcalog-item-text-white' : 'catcalog-item-text'}<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>`"
+                                                                            class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %> title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>"
+                                                                            id="a<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>"
+                                                                            @click="getvidetest(<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>,<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>,<%= res.data.curriculum_detail[u].chapter_list[i].children[j].type %>,<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>, <%= res.data.curriculum_detail[u].chapter_list[i].children[j].next_catalog_id ?res.data.curriculum_detail[u].chapter_list[i].children[j].next_catalog_id :0%>,'<%=res.data.curriculum_detail[u].chapter_list[i].children[j].curriculum_id%>') ">
+                                                                            情景案例：<%= res.data.curriculum_detail[u].chapter_list[i].children[j].group_name %>
+                                                                        </p>
+                                                                    </div>
+                                                                <% } %> 
+                                                            <% }else if (res.data.curriculum_detail[u].chapter_list[i].children[j].type == 3) { %>
+                                                                <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock == true) { %>
+                                                                    <div @click="unlockNoPlay('<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%>', 
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].type%>')">
+                                                                        <div
+                                                                            :class="`test_title datas_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>-white-${isActivBgWhite}`">
+                                                                            <img src="/img/select1.png" alt="">
+                                                                            <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                                class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>"
+                                                                                id="a<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>" >
+                                                                                资料：<%= res.data.curriculum_detail[u].chapter_list[i].children[j].group_name %>
+                                                                            </p>
+                                                                        </div>
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type == 1&&res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen == 1) { %>
+                                                                            <div :class="isActivBgWhite ? 'unlock-time-text-white' : 'unlock-time-text'">资料下载开放时间：<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%></div>
+                                                                        <% }%>
+                                                                    </div>
+                                                                <% }else{ %>
+                                                                    <div
+                                                                        :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'data-view-item' : ''}`"
+                                                                        class="test_title datas_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>">
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 0) {%>
+                                                                            <img v-if="activeCataLogFinish1.includes(<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>)" class="issee" class="" src="/img/state1.png" alt="">
+                                                                            <img v-else class="nosee" src="/img/state0.png" alt="">
+                                                                        <% } else if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 1) { %>
+                                                                            <img class="issee" src="/img/state1.png" alt="">
+                                                                        <% }else{ %>
+                                                                            <img class="allsee" src="/img/state2.png" alt="">
+                                                                        <% } %>
+                                                                        <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                            :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'data-item-text' : isActivBgWhite ? 'catcalog-item-text-white' : 'catcalog-item-text'}<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>`"
+                                                                            class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %> title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>"
+                                                                            id="a<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>"
+                                                                            @click="getItemData(<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>,<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>,<%= res.data.curriculum_detail[u].chapter_list[i].children[j].type %>, <%= res.data.curriculum_detail[u].chapter_list[i].children[j].next_catalog_id %>,'','<%=res.data.curriculum_detail[u].chapter_list[i].children[j].curriculum_id%>') ">
+                                                                            资料：<%= res.data.curriculum_detail[u].chapter_list[i].children[j].group_name %>
+                                                                        </p>
+                                                                    </div>
+                                                                <% } %>
+                                                            <% }else if (res.data.curriculum_detail[u].chapter_list[i].children[j].type == 5) { %>
+                                                                <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock == true) { %>
+                                                                    <div @click="unlockNoPlay('<%=res.data.curriculum_detail[u].chapter_list[i].children[j].play_start_time%>', 
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].isItOpen%>',
+                                                                        '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].type%>')">
+                                                                        <div
+                                                                            :class="`link_title link_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>-white-${isActivBgWhite}`">
+                                                                            <img src="/img/select1.png" alt="">
+                                                                            <p title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                                class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %> "
+                                                                                id="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>">
+                                                                                <%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>
+                                                                            </p>
+                                                                        </div>
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].isBeginShow == 1) { %>
+                                                                            <div :class="isActivBgWhite ? 'unlock-time-text-white' : 'unlock-time-text'">直播开放时间：<%=res.data.curriculum_detail[u].chapter_list[i].children[j].play_start_time%></div>
+                                                                        <% }%>
+                                                                    </div>
+                                                                    <% }else{ %>
+                                                                    <div :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'live-view-item' : ''}`"
+                                                                        class="link_title link_title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>">
+                                                                        <% if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 0) {%>
+                                                                            <img v-if="activeCataLogFinish1.includes(<%=res.data.curriculum_detail[u].chapter_list[i].children[j].id %>)" class="issee" class="" src="/img/state1.png" alt="">
+                                                                            <img v-else class="nosee" src="/img/state0.png" alt="">
+                                                                        <% }else if (res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state == 1) { %>
+                                                                            <img class="issee" class="" src="/img/state1.png" alt="">
+                                                                        <% }else{ %>
+                                                                            <img class="allsee" src="/img/state2.png" alt="">
+                                                                        <% } %>
+                                                                        <p style="display: flex;" title="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>"
+                                                                            :class="`${activeCatalogItemId == <%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %> ? 'live-item-text' : isActivBgWhite ? 'catcalog-item-text-white' : 'catcalog-item-text'}<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>`"
+                                                                            class="<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %> title<%=res.data.curriculum_detail[u].chapter_list[i].children[j].finish_state %>"
+                                                                            id="a<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>"
+                                                                            @click="liveItem(<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>,<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>, 5 ,'<%=res.data.curriculum_detail[u].chapter_list[i].children[j].next_catalog_id %>', 
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_time%>', 
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].unlock_type%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].link_url%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].play_start_time%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].author_key%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_mudo%>',
+                                                                            '<%=res.data.curriculum_detail[u].chapter_list[i].children[j].curriculum_id%>') ">
+                                                                            <%=res.data.curriculum_detail[u].chapter_list[i].children[j].group_name%>
+                                                                            <div id="live-active-text<%= res.data.curriculum_detail[u].chapter_list[i].children[j].id %>" v-if="showActiveLive('<%=res.data.curriculum_detail[u].chapter_list[i].children[j].play_start_time%>','<%=res.data.curriculum_detail[u].chapter_list[i].children[j].play_end_time%>', 
+                                                                                <%=res.data.curriculum_detail[u].chapter_list[i].children[j].is_lock %>)" class="live-active-text">直播中</div>
+                                                                        </p>
+                                                                    </div>
+                                                                    <% } %>
+                                                            <% } %>
+                                                        <% } %>
+                                                    </div>
+                                                    <div id="isIntroductionBtn1" :style="scorePosSty" style="background: #333333;display: none;" v-if="<%=res.data.curriculum_detail[u].chapter_list[i].score_table_state%>&&<%=i%> == <%=firstIndex%>">
+                                                        <Tooltip :offset="0" :max-width="357" theme="light" always placement="top" :offset="-90">
+                                                            <!-- <div class="score-btns-white-tips" 
+                                                            v-if="<%=res.data.curriculum_detail[u].chapter_list[i].score_table_state%> == '1'&&isActivBgWhite">考官评分表</div> -->
+                                                            <div style="width: 330px;">
+                                                                <button style="z-index: 1200;" v-if="<%=res.data.curriculum_detail[u].chapter_list[i].score_table_state%> == '1'" class="score-btns">考官评分表</button>
+                                                            </div>
+                                                            <div style="padding: 13px 5px; font-size: 16px; color: #333;line-height: 28px;" slot="content">
+                                                                <p>考官您好！</p>
+                                                                <p>您报名的课程中需要您使用评分表对视频内容进行评分。可以随时点开评分表进行打分哦！</p>
+                                                                <div style="display: flex;justify-content: center;">
+                                                                    <div style="border: 1px solid #3DAAFF; width: 100%; height: 35px;color: #3DAAFF;text-align: center;line-height: 35px;border-radius: 4px;" @click="knows">好的，知道了</div>
+                                                                </div>
+                                                            </div>
+                                                        </Tooltip>
+                                                    </div>
+                                                    <div class="score-item-id-<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>" id="isIntroductionBtn2" :style="`background-color: ${isActivBgWhite ? '#fff' : '#282828'};`" style="z-index: 1200;display: block;" >
+                                                        <button 
+                                                            id="score<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>"
+                                                            :class="(<%=res.data.curriculum_detail[u].chapter_list[i].score_is_lock%> || activeScoreId != <%=res.data.curriculum_detail[u].chapter_list[i].score_id%>) ? 'disbale-score-btns' : 'score-btns'"
+                                                            :disabled="<%=res.data.curriculum_detail[u].chapter_list[i].score_is_lock%> || activeScoreId != <%=res.data.curriculum_detail[u].chapter_list[i].score_id%>" 
+                                                            v-if="<%=res.data.curriculum_detail[u].chapter_list[i].score_table_state%> == '1'"  
+                                                            @click="openScore(<%=res.data.curriculum_detail[u].chapter_list[i].id%>,<%=i%>,<%=res.data.curriculum_detail[u].chapter_list[i].next_catalog_id ? res.data.curriculum_detail[u].chapter_list[i].next_catalog_id : 0 %>,<%=res.data.curriculum_detail[u].chapter_list[i].score_id%>,<%=res.data.curriculum_detail[u].chapter_list[i].score_finish_state%>,<%=res.data.curriculum_detail[u].chapter_list[i].score_info_id%>,<%=res.data.curriculum_detail[u].id%>)"
+                                                            >考官评分表</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div v-if="showScore!=1" style="height: 93%;overflow-y: auto;width: 100%" v-show="tabtype == 2"><% include ./component/asking-notes.html %></div>
+                        <div v-if="showScore!=1" style="height: 93%;overflow-y: auto;width: 100%" v-show="tabtype == 3"><% include ./component/asking-notes.html %></div>
+                    </div>
+                </div>
+                <div class="modal-mask" id="modal-mask" style="display: none">
+                    <div class="modal-wrapper">
+                        <div class="modal-container">
+                            <div class="headers"><span class="title" id="modal-mask-title"></span>
+                                <span v-if="isShowClose" class="el-icon-circle-cross close">
+                                    <p style="color:#333333" @click="testclose()">x</p>
+                                </span>
+                            </div>
+                            <div v-if="isTest&&isTestStart">
+                                <div class="test-info-view" v-if="testInfo">
+                                    <p class="test-info-text">答题须知：</p>
+                                    <p class="test-info-text">1、题目数量：{{testInfo.total_question_count}}题</p>
+                                    <p class="test-info-text" v-if="testInfo.pass_mode">2、通过标准：满分{{testInfo.total_score_count}}分答题成绩≥{{testInfo.pass_score_count}}分</p>
+                                    <p class="test-info-text" v-else>2、通过标准：答对数量≥{{testInfo.pass_question_count}}题</p>
+                                    <p class="test-info-text">3、测验时间：{{testInfo.total_question_count}}分钟</p>
+                                    <p class="test-info-text" v-if="testInfo.test_mode&&isTestDisabled">4、提交次数：本测验限制提交次数，您的提交次数已达上限，只能查看</p>
+                                    <p class="test-info-text" v-else-if="testInfo.test_mode&&!isTestDisabled">4、提交次数：本测验限制提交次数，只可提交<span style="color: red;font-weight: 900;">{{currNum}}</span>次，若均不通过，需重新学习所有课程，请慎重答题</p>
+                                    <p class="test-info-text" v-else>4、提交次数：本测验不限制提交次数，可反复答题，直至通过</p>
+                                    <!-- <button class="dis-start-test" v-if="testInfo.user_test_count>=testInfo.test_count&&testInfo.test_mode" disabled="disabled">开始答题</button> -->
+                                    <button class="start-test" @click="startTest" type="primary">开始答题</button>
+                                </div>
+                            </div>
+                            <div v-else-if="showTestView" class="contentContainer" >
+                                <div class="content" id="title">
+                                    <div v-for="(item, index) in resLength" v-show="showtests == index" :key="index" class='showTest'>
+                                        <div>
+                                            <p class='question'>
+                                                <span id='deil'>{{index + 1}}.</span>
+                                                {{item.content.body}}
+                                                <span v-if="JSON.parse(item.result).length == 1">(单选题<span v-if="isTest&&testInfo.pass_mode==1"> {{item.score_count}}分</span>)：</span>
+                                                <span v-else>(多选题<span v-if="isTest&&testInfo.pass_mode==1"> {{item.score_count}}分</span>)：</span>
+                                            </p>
+                                            <div v-show="JSON.parse(item.attachment).length != 0" v-for="(item2, index2) in JSON.parse(item.attachment)" :key="index2">
+                                                <video controlsList="nodownload" v-if="showTypes(item2.url)" controls v-bind:src="item2.url"></video>
+                                                <img v-else v-bind:src="item2.url" alt="">
+                                            </div>
+                                        </div>
+                                        <div class='el-checkbox-group'>
+                                            <label v-for="(item3, index3) in item.content.answerList" :key="index3" v-show="JSON.parse(item.result).length == 1" class="el-checkbox option" id="blues">
+                                                <span v-if="item.limit">
+                                                    <img v-if="item3.limitCom" src="/img/radio/radio-active.png" alt="" class="limit-img">
+                                                    <img v-else src="/img/radio/radio.png" alt="" class="limit-img">
+                                                </span>
+                                                <span v-else>
+                                                    <input v-if="item3.answer == true" class="testtrue subject-inputs" :sindex="item3.index" :score="item.score_count" :id="item.video_test_detail_id" style="color:#141111;min-width:10px" onclick="handleSingleBlue(this)" :name="'option'+index" type="radio">
+                                                    <input v-else class="testfalse subject-inputs" :sindex="item3.index" :score="item.score_count" :id="item.video_test_detail_id" style="color:#141111;min-width:10px" onclick="handleSingleBlue(this)" :name="'option'+index" type="radio">
+                                                </span>
+                                                <span class="el-checkbox__label">
+                                                    <div class="optionContent">
+                                                        <span class="optionIndex">{{item3.name}}</span>
+                                                        <div class="optionTextContainer">
+                                                            <p class="optionText">{{item3.desc}}</p>
+                                                        </div>
+                                                    </div>
+                                                </span>
+                                            </label>
+                                            <label v-for="(item3, index4) in item.content.answerList" :key="index4+'i'" v-show="JSON.parse(item.result).length != 1" class="el-checkbox option" id="blues">
+                                                <span v-if="item.limit">
+                                                    <img v-if="item3.limitCom" src="/img/radio/radio-active.png" alt="" class="limit-img">
+                                                    <img v-else src="/img/radio/radio.png" alt=""class="limit-img">
+                                                </span>
+                                                <span v-else>
+                                                    <input v-if="item3.answer == true" class="testtrue subject-inputs" :sindex="item3.index" :score="item.score_count" :id="item.video_test_detail_id" style="color:#141111;min-width:10px" onclick="handleBlue(this)" :name="'option'+index" type="checkbox">
+                                                    <input v-else class="testfalse subject-inputs" :sindex="item3.index" :score="item.score_count" :id="item.video_test_detail_id" style="color:#141111;min-width:10px" onclick="handleBlue(this)" :name="'option'+index" type="checkbox">
+                                                </span>
+                                                <span class="el-checkbox__label">
+                                                    <div class="optionContent">
+                                                        <span class="optionIndex">{{item3.name}}</span>
+                                                        <div class="optionTextContainer">
+                                                            <p class="optionText">{{item3.desc}}</p>
+                                                        </div>
+                                                    </div>
+                                                </span>
+                                            </label>
+                                        </div>
+                                        <div class="control">
+                                            <p class="count">已完成&nbsp&nbsp<span class="bluespan">{{index + 1}}</span>/{{resLength.length}}</p>
+                                            <div v-show="testtypes == 1" class="countdown">
+                                                <img src="/img/coutdown.png" alt=""/>
+                                                <p class="countnumber">{{countdowNumber}}s</p>
+                                            </div>
+                                            <div class="nextlast">
+                                                <span v-if="index == 0" style="color:#dddddd">上一题</span>
+                                                <span v-else @click="last(index - 1)">上一题</span>
+                                                <span v-if="index + 1 == resLength.length" style="color:#dddddd">下一题</span>
+                                                <span v-else class="nextbtn" id='+ i +' @click="next(index + 1)">下一题</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <button :class="isTestDisabled ? 'test-disabled' : 'submit'" v-if="index + 1 == resLength.length&&isTestDisabled&&!isLimitFinish" type="button" 
+                                            class="el-button el-button--default is-disabled can-not-submit">
+                                                <span v-if="isTest&&testInfo.test_mode">提交（第{{testInfo.user_test_count + 1}}次）</span>
+                                                <span v-else>提交</span>
+                                            </button>
+                                            <button :class="isTestDisabled ? 'test-disabled' : 'submit'" v-else-if="index + 1 == resLength.length&&!isTestDisabled&&!isLimitFinish" onclick="upAnswer()" type="button" 
+                                            class="el-button el-button--default is-disabled can-not-submit">
+                                                <span v-if="isTest&&testInfo.test_mode">提交（第{{testInfo.user_test_count + 1}}次）</span>
+                                                <span v-else>提交</span>
+                                            </button>
+                                            <button v-else-if="index + 1 < resLength.length" @click="next(index + 1)" type="button" class="el-button submit el-button--default is-disabled can-not-submit">
+                                                <span>{{isTest&&testInfo.test_mode ? `下一题（第${testInfo.user_test_count + 1}次）` : '下一题'}}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="resultContainer" id="resultContainer" style="display: none">
+                                <img src="/img/unsuccess.png" alt="">
+                                <p class="text" id="unsuccess_list"></p>
+                                <p v-if="isTestRefrch" class="text">您的提交次数已达上限，需要重新学习本课程！</p>
+                                <p class="title">很遗憾！闯关失败！</p>
+                                <button type="button" class="el-button el-button--default" @click="reQuestion">
+                                    <span>{{isTestRefrch ? '知道了' : '重新答题'}}</span></button>
+                            </div>
+                            <div class="resultContainer" id="resultContainer2" style="display: none">
+                                <img src="/img/success.png" alt="">
+                                <p class="text" id="success_list"></p>
+                                <p class="title">恭喜！闯关成功！</p>
+                                <button type="button" style="border:1px solid #46b3ff;background: #ffffff;margin-bottom: 10px" class="el-button el-button--default" onclick="reQuestions()">
+                                    <span style="color:#46b3ff">继续看课</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nobuy" id="nobuys" style="display:none">
+                    <div class="nobuy-main">
+                        <div class="nobuy-title">
+                            <span>提&nbsp;示</span>
+                            <div class="unliock-view">
+                                <img onclick="handleClose()" class="unlock-close" src="/img/close2.png"/>
+                            </div>
+                        </div>
+                        <div class="nobuy-body">
+                            <span style="color:#3DAAFF" v-html="unlockTitle"></span>
+                            <button onclick="handleClose()">关闭</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="nobuy" id="trainscores" style="display:none">
+                    <div class="nobuy-main">
+                        <div class="nobuy-title">
+                            <span>提&nbsp;示</span>
+                            <div>
+                                <p onclick="handleCloses()">X</p>
+                            </div>
+                        </div>
+                        <div class="nobuy-body">
+                            <span>请学习完该课程后进行评分</span>
+                            <button onclick="handleCloses()">知道了</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="is-show-score-modal" style="display: none;" class="score_train">
+                    <div class="score_train_main">
+                        <div class="score_train_top">
+                            <p>课程评分</p>
+                            <img @click="closeScore()" src="/img/close2.png" alt="">
+                        </div>
+                        <div class="score_train_middle">
+                            <div v-for="(it, i) in evaluateTit" :key="i" class="score_train_middle_select">
+                                <p>{{i + 1}}. {{it[0]}}：</p>
+                                <div class="score_input">
+                                    <Rate @on-change="setStar($event, i)" v-model="it[1]" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="score_train_end">
+                            <p>其他意见/建议：</p>
+                            <textarea v-model="comments" id="textareare" placeholder="您的评价有助于我们做出更好的内容～" type="text"></textarea>
+                            <button @click="handleScore">提交</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="echarts" style="display:none" class="score_train">
+                    <div class="score_train_main">
+                        <div class="score_train_top">
+                            <p>查看评分</p>
+                            <img onclick="closeEchart()" src="/img/close2.png" alt="">
+                        </div>
+                        <div class="radarmap_middle">
+                            <div class="radarmap_middle_top">
+                                <p class="title">重要临床技能课程一</p>
+                                <p class="time"><%= res.data.score_time %></p>
+                            </div>
+                            <div style="width: 600px;height:420px;" id="myEchart"></div>
+                            <div class="radarmap_end">
+                                <p class="title">我的意见/建议：</p>
+                                <p class="desc"><%= res.data.comment %></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="isfinished" style="display: none" class="isfinish">
+                    <div class="isfinish-main">
+                        <p class="title-close" onclick="closeLast()">X</p>
+                        <img src="/img/isfinish.png" alt="">
+                        <% if(res.data.next_curriculum_id != null && res.data.next_curriculum_id != 0){ %>
+                        <p class="congerugu">恭喜您完成本次课程！再接再厉！</p>
+                        <% }else{ %>
+                        <p style="padding-bottom:30px;" class="congerugu">恭喜您完成所有课程！</p>
+                        <% } %>
+                        <% if(res.data.next_curriculum_id != null && res.data.next_curriculum_id != 0){ %>
+                        <button class="continue" onclick="goNextClass('<%=res.data.next_curriculum_id%>')">继续学习</button>
+                        <% } %>
+                        <% if(res.data.curriculum_detail[curidindex].data_num == 0 && res.data.curriculum_detail[curidindex].homework_num == 0){ %>
+                        <button class="goback" onclick="goback()">返回</button>
+                        <% } %>
+                        <% if(res.data.curriculum_detail[curidindex].homework_num != 0 && res.data.curriculum_detail[curidindex].data_num == 0){ %>
+                        <button class="goback" onclick="goHomeWork('offline')">课后作业</button>
+                        <% } %>
+                        <% if(res.data.curriculum_detail[curidindex].data_num != 0 && res.data.curriculum_detail[curidindex].homework_num == 0){ %>
+                        <button class="goback" onclick="goHomeWork('datum')">课后资料</button>
+                        <% } %>
+                        <% if(res.data.curriculum_detail[curidindex].data_num != 0 && res.data.curriculum_detail[curidindex].homework_num != 0){ %>
+                        <div class="double-button">
+                            <button onclick="goHomeWork('datum')" style="margin-right:10px">课后资料</button>
+                            <button onclick="goHomeWork('offline')">课后作业</button>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+                <Modal :width="560" footer-hide v-model="scFinshShow" title="" @on-cancel="closeScoreModal">
+                    <div class="sc-result-view">
+                        <img class="sc-img" :src="(isScoreSuccess == 1 || isScoreSuccess == 2) ? '/img/success.png' : '/img/unsuccess.png'">
+                        <div>
+                            <p class="sc-result-title">{{(isScoreSuccess == 1 || isScoreSuccess == 2) ? '恭喜！闯关成功！' : '很遗憾！闯关失败！'}}</p>
+                            <p class="sc-result-text"></p>
+                            <button v-if="isScoreSuccess == 1 || isScoreSuccess == 2" class="sc-result-btn" onclick="reQuestions2()">
+                                <span style="color:#46b3ff">继续看课</span>
+                            </button>
+                            <button style="margin-top:10px;" v-if="isScoreSuccess == 1 || isScoreSuccess == 2" class="sc-result-btn" @click="openAnysls">
+                                <span style="color:#46b3ff">查看答案解析</span>
+                            </button>
+                            <div v-else>
+                                <button v-if="isActiveVideo" class="sc-result-btn" @click="scoreFail('active')">
+                                    <span style="color:#46b3ff">继续观看当前课程</span>
+                                </button>
+                                <button style="margin-top: 15px;" class="sc-result-btn" @click="scoreFail('again')">
+                                    <span style="color:#46b3ff">重新学习当前章节</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </Modal>
+                <Modal v-model="modalVideoEnd" footer-hide :closable="false">
+                    <p slot="header">
+                        <Icon color="#f90" :size="20" type="ios-alert"></Icon>
+                        <span style="font-size: 16px">提示</span>
+                    </p>
+                    <p style="font-size: 18px">请完成评分表！</p>
+                    <div style="display: flex;justify-content: flex-end;margin-top: 10px;" ><Button class="ivu-btn ivu-btn-primary" @click="expressionVideo" type="primary">确定</Button></div>
+                </Modal>
+                <Modal v-model="showAnaly" footer-hide title="解析">
+                    <div style="font-size: 14px;">{{analyContent}}</div>
+                </Modal>
+                <Modal v-model="modalLink" title="" footer-hide :closable="false">
+                    <div class="link-view">
+                        <img @click="closeLinkModal" class="link-close" src="/img/close2.png"/>
+                        <p v-if="isLive" class="modal-link-title">当前课程为直播课程，请点击链接进行直播课程的学习</p>
+                        <p v-if="isLive" class="modal-link-title" @click="seelink" class="see-link">{{linkTitle}}：<span class="text-italic">点击观看直播</span></p>
+                        <p v-if="!isLive" class="modal-link-title">当前课程为直播课程，请于<span style="color: red">{{livePlayTime}}</span>之后进行直播课程的学习</p>
+                        <div class="link-foot"><Button class="ivu-btn ivu-btn-primary link-foot-btn" @click="closeLinkModal" type="primary">关闭</Button></div>
+                    </div>
+                </Modal>
+                <Modal v-model="modalDataShow" footer-hide>
+                    <p style="text-align: center;" slot="header"><span style="font-size: 16px">{{dataTitle}}</span></p>
+                    <div style="display: flex;flex-direction: column;align-items: center;margin: 30px 0;">
+                        <p style="font-size: 16px">{{dataTitle2}}</p>
+                        <Icon style="margin-top: 20px;" color="#2d8cf0" :size="120" type="ios-paper" />
+                    </div>
+                    <div style="display: flex;justify-content: center;">
+                        <button class="ivu-btn ivu-btn-primary" @click="goDownDetail" style="width: 120px;margin-top: 20px;font-size: 16px;" type="Primary">下载</button>
+                    </div>
+                </Modal>
+                <Modal :mask-closable="false" title="" :closable="false" footer-hide v-model="modalTip" >
+                    <div style="margin: 14px 0">
+                        <div class="modal-data-title" v-text="modalTitle"></div>
+                        <div style="display: flex;justify-content: center;">
+                            <button class="ivu-btn ivu-btn-primary" @click="continueClass" style="width: 120px;margin-top: 20px;font-size: 16px;" type="Primary">继续看课</button>
+                        </div>
+                    </div>
+                </Modal>
+                <div class="check_user" id="showcheck" style="display:none">
+                    <div class="ercode">
+                        <div class="ercode_top">
+                            <p>身份验证</p>
+                            <img onclick="hideInterval()" src="/img/close2.png" alt="">
+                        </div>
+                        <div style="display:flex;margin-top:34px;margin-left:88px;margin-right:34px;">
+                            <div class="qr-container" id="qrcode"></div>
+                            <img class="phoneserch" src="/img/humantrue.png" alt="">
+                        </div>
+                        <p class="usephone" style="margin-top:30px">使用手机扫二维码进行身份验证</p>
+                        <p class="usephone">验证后可继续看课</p>
+                    </div>
+                </div>
+                <% include ./component/asking-edit.html %>
+                <% include ./component/operational-ask.html %>
+                <% include ./component/score-tables.html %>
+                <% include ./component/analysis-tables.html %>
+        </div>
+        <div id="Introduction-bgs" class="Introduction-bg">
+            <div v-if="isQaTips || isNoteTips" class="introduction-Tips">新手引导</div>
+        </div>
+        <div id="video-loading" class="loading-bg">
+            <i style="font-size: 20px;" class="ivu-icon ivu-icon-ios-loading"></i>
+        </div>
+    </div>
+</body>
+<% include ./component/apiurl.html %>
+<script>
+    var PostData = async (url, data) => {
+        let res = await axios.request({
+            url: apiurl + '/' + url,
+            data: { token: Cookies.get("<%= token %>"), ...data },
+            method: 'POST',
+        })
+        return res.data || {}
+    }
+    var isContentChildren = (t, {bool, scoresData}) => {
+        if(t.hasOwnProperty('content_children')&&t.content_children.length>0){
+            t.content_children.forEach(it => {
+                bool = bool&&(it.examiner_answer_score > 0 || it.examiner_answer_score === 0)
+                let score = it.examiner_answer_score&&it.examiner_answer_score!=null ? +it.examiner_answer_score : 0
+                scoresData += score
+            })
+        }
+        return {bool, scoresData}
+    }
+    var scoresInit = () => {
+        return {
+            bool: true,
+            scoresData: 0
+        }
+    }
+    var isScoreFinsh = (list, {bool, scoresData}) => {
+        list.map((t) => {
+            let da = isContentChildren(t, {bool, scoresData})
+            bool = bool&&da.bool
+            scoresData = da.scoresData
+            if(t.hasOwnProperty('children')&&t.children.length>0){
+                t.children.map((it) => {
+                    let da2 = isContentChildren(it, {bool, scoresData})
+                    bool = bool&&da2.bool
+                    scoresData = da2.scoresData
+                    if(it.hasOwnProperty('children')&&it.children.length>0){
+                        it.children.map((itc) => {
+                            let da3 = isContentChildren(itc, {bool, scoresData})
+                            bool = bool&&da3.bool
+                            scoresData = da3.scoresData
+                        })
+                    }
+                })
+            }
+        })
+        return {bool, scoresData}
+    }
+    var activeItemId = null
+    var catalogIdItem = null
+    var nextCatalogIdItem = null
+    var player = null
+    var app = new Vue({
+        el: '#app',
+        data() {
+            return {
+                activeScoreId: 0,
+                scorllTabHeight: 0,
+                isActiveVideo: false,
+                isShowPos: true,
+                activeVideoItem: null,
+                showAnaly: false,
+                analyContent: '',
+                activeCatalogItemId: '',
+                tabScoretype: 1,
+                isShowTabbarClose: true,
+                tabbarViewStyle: 'width: 330px;',
+                isActivBgWhite: true,
+                linkTimeout: null,
+                userIds: getCookies('user_id'),
+                comments: '',
+                isNoteState: false,
+                isQaTips: false, // true 显示问答引导
+                isNoteTips: false, // true 显示笔记引导
+                isScoreTableTips: false, // true 评分表引导
+                unlockTitle: '',
+                modalTitle: '',
+                linkTitle: '',
+                linkUrl: '',
+                linkAuthorKey: '',
+                linkId: 0,
+                linkIsMudo: 0,
+                isLive: false,
+                livePlayTime : '',
+                modalLink: false,
+                info_score_state: 0,
+                activeScoreItem: null,
+                showAnalysis: 0,
+                isLimitFinish: false,
+                activeFinishState: 0,
+                isDisableScore: null,
+                logTime: null,
+                activeCataLogFinish1: [],
+                nextCataLogId: null,
+                study_mode: null,
+                isTestDisabled: false,
+                isLastSates: false,
+                sectionRescode: null,
+                currNum: 0,
+                isTestRefrch: false,
+                isShowClose: true,
+                showTestView: false,
+                testInfo: null,
+                isTestStart: false,
+                isTest: false,
+                scorePosSty: '',
+                askInfo: { answer_count: 0, count: 0 },
+                modalTip: false,
+                authorization: null,
+                dataTitle2: '',
+                downDataUrl: '',
+                modalDataShow: false,
+                dataTitle: '',
+                selectNums: [],
+                modalVideoEnd: false,
+                scoreResultData: 0,
+                scoreResult: null,
+                isScoreSuccess: 0,
+                scFinshShow: false,
+                examiner_score_table_id: 0,
+                isFinishScore: true,
+                showScore: 0,
+                evaluateTit: [],
+                isScoreState: 0,
+                activeItem: null,
+                activeIndex: 0,
+                nodeCount: 0,
+                title: '',
+                isAskSee: false,
+                askList: [],
+                noteList2: [],
+                modalTit: '全部问答',
+                keyword_type: 'ALL',
+                htmls: '',
+                showAskInit: false,
+                askHtmlsInit: '详细描述你的提问',
+                uploadData: {},
+                fileSize: null,
+                uploadConfig: {
+                    bucket: 'jhyl-static-file',
+                    dir: 'user_task',
+                    type: 1
+                },
+                maxFileSize: 2,
+                resourse_url: "",
+                qaShow: false,
+                tabtype: 1,
+                backcentertype: false,
+                resLength: [],
+                showtests: 0,
+                testtypes: 1,
+                countdowNumber:null,
+                countdownfuc:null,
+                defaulttoken:"",
+                tabList: [{id: 1, name: '目录'},{id: 3, name: '笔记'}],
+                tabScoreList: [{id: 1, name: '评分表'},{id: 3, name: '笔记'}],
+                list: [],
+                noteList: [],
+                scInfo: null,
+                scList: [],
+                activeScoreIndex: null,
+                actionsScoreId: null,
+                activeCatalogId: null,
+                scoreInfoId:0,
+                changeCurid:0
+            }
+        },
+        computed: {
+            typeTitle(){
+                return this.tabtype == 2 ? '问答' : this.tabtype == 3 ? '笔记' : ''
+            },
+            modalTypeTitle(){
+                return this.tabtype == 2 ? '提问' : this.tabtype == 3 ? '笔记' : ''
+            },
+            btnTitle(){
+                return this.tabtype == 2 ? '我要提问' : this.tabtype == 3 ? '写笔记' : ''
+            },
+            addUrl(){
+                return this.tabtype == 3 ? 'product/addNote' : this.tabtype == 2 ? 'product/addQuestion' : ''
+            },
+            listUrl(){
+                return this.tabtype == 3 ? 'product/getNoteListForStudent' : this.tabtype == 2 ? 'product/getQuestionListForPage' : ''
+            },
+            urls(){
+                return window.location.search.replace(/['?','curid=','product_id=']/g, "").replace( /&/g, ",").split(",")
+            },
+            getProductId(){
+                return +getCookies('PRODUCTID')
+            }
+        },
+        methods: {
+            playVideo(){
+                if(player) player.play()
+            },
+            pauseVideo(){
+                if(player) player.pause()
+            },
+            showActiveLive(startTime, endTime, lock){
+                return lock == false&&(new Date(startTime)< new Date()&&new Date() < new Date(endTime))
+            },
+            getScore(){
+                let arr = []
+                let d = this.evaluateTit
+                let fiveStarList = []
+                d.map((t,i) => {
+                    arr.push({ type: i + 1, score: t[2], stars_num: t[1], evaluate_id: t[3] })
+                    fiveStarList.push(t[1])
+                })
+                return [
+                arr, fiveStarList
+                ]
+            },
+            handleScore() {
+                let d = this.getScore()
+                if(!d[1].includes(0)){
+                    axios.post(apiurl + "/product/curriculum_online/score", {
+                        token: Cookies.get("<%= token %>"),
+                        curriculum_online_id: parseInt(window.location.search.replace(/['?','curid=','product_id=']/g, "").replace(/&/g, ",").split(",")[0]),
+                        scores: d[0],
+                        comment:this.comments
+                    }).then( (res) => {
+                        if (res.data.res_code == 1) {
+                                // document.getElementById("elmessage").style.display = "block"
+                                window.location.reload()
+                        }else{
+                            this.closeScore()
+                        }
+                    })
+                }else this.$Message.info('请完善评分！')
+            },
+            setStar(val, i){
+                this.evaluateTit[i][1] = val
+                this.evaluateTit[i][2] = val*2
+            },
+            setErrors(it){
+                return it.examiner_answer_score!=it.answer_score ? `<span style="color: red;">${it.examiner_answer_score ? it.examiner_answer_score : ''}</span>` : it.examiner_answer_score
+            },
+            deleteAsk(t, i){
+                PostData('question/delQuestionAndAnswer', {question_id: t.id}).then(r => {
+                    if(r.res_code == 1){
+                        this.askList.splice(i, 1)
+                        this.getList()
+                    }
+                })
+            },
+            deleteAskItem(t, i){
+                this.$Modal.confirm({
+                    title: '提示',
+                    content: '<p>确定要删除该提问 ？</p>',
+                    onOk: () => {
+                        this.deleteAsk(t, i)
+                    }
+                })
+            },
+            answerAgin(){
+                PostData('product/curriculum_online_catalog/delStudentScoreByExaminer', {score_table_id: this.scInfo.id}).then(r => {
+                    if(r.res_code == 1){
+                        this.closeAnalysis()
+                        const {catalog_id, i, next_catalog_id, section_id, score_finish_state,score_info_id,changes_curid} = this.activeScoreItem
+                        this.openScore(catalog_id, i, next_catalog_id, section_id, score_finish_state,score_info_id,changes_curid, () => {})
+                    }
+                })
+            },
+            openAnysls(){
+                this.pauseVideo()
+                this.showAnalysis = 1
+                this.closeScoreModal()
+            },
+            startTest(){
+                this.isTestStart = false
+                this.showTestView = true
+                this.countdoun(this.testInfo.total_question_count * 60)
+            },
+            setSelectNums(){
+                this.selectNums = []
+                for(let i = 0 ; i < 11; i ++){
+                    this.selectNums.push(i)
+                    if(i != 10) this.selectNums.push(i + 0.5)
+                }
+            },
+            closeScoreModal(){
+                this.scFinshShow = false
+            },
+            setFocusScore(event, id){
+                event.target.style.display = 'none'
+                document.getElementById(id).style.display = 'block'
+                document.getElementById(id).focus()
+            },
+            isScFinsh1(event, i, j, full){
+                event.target.style.color = '#333'
+                let t = this.scList[i]
+                let t2 = t.content_children[j]
+                const itemScore = +event.target.value
+                const itemVal = event.target.value === '' ? '' : itemScore > 0 ? Math.floor(itemScore*100)/100 : 0
+                t2.examiner_answer_score = t2.examiner_answer_score > full ? full : itemVal
+                this.scList.splice(i, 1, t)
+                this.isScFinsh()
+            },
+            isScFinsh2(event, i, j, k, full){
+                event.target.style.color = '#333'
+                let t = this.scList[i]
+                let t2 = t.children[j]
+                let t3 = t2.content_children[k]
+                const itemScore = +event.target.value
+                const itemVal = event.target.value === '' ? '' : itemScore > 0 ? Math.floor(itemScore*100)/100 : 0
+                t3.examiner_answer_score = t3.examiner_answer_score > full ? full : itemVal
+                this.scList.splice(i, 1, t)
+                this.isScFinsh()
+            },
+            isScFinsh3(event, i, j, k, m, full){
+                event.target.style.color = '#333'
+                let t = this.scList[i]
+                let t2 = t.children[j]
+                let t3 = t2.children[k]
+                let t4 = t3.content_children[m]
+                const itemScore = +event.target.value
+                const itemVal = event.target.value === '' ? '' : itemScore > 0 ? Math.floor(itemScore*100)/100 : 0
+                t4.examiner_answer_score = t4.examiner_answer_score > full ? full : itemVal
+                this.scList.splice(i, 1, t)
+                this.isScFinsh()
+            },
+            isScFinsh(){
+                this.scoreResultData = 0
+                this.isFinishScore = 0
+                let da = isScoreFinsh(this.scList, scoresInit())
+                this.scoreResultData = da.scoresData
+                this.isFinishScore = da.bool
+            },
+            isScorePass(i, examiner_score_table_id){
+                console.log(i, examiner_score_table_id,'examiner_score_table_id')
+                PostData('v2/video/sectionComplete', { curriculum_id:  +this.urls[0], curriculum_catalog_id: this.scoreInfoId}).then(re => {
+                    if(re.res_code == 1) { 
+                        this.scFinshShow = true
+                        this.isScoreSuccess = 2
+                        this.activeScoreState = null
+                        if(this.activeVideoItem&&this.activeVideoItem.type == 0){
+                           this.noclearVideo(this.activeVideoItem.id)
+                        }
+                    }
+                })
+            },
+            async noclearVideo(curriculum_catalog_id, fn, student_catalog_ids = []){
+                let da = {
+                    curriculum_catalog_id,
+                    token: Cookies.get("<%= token %>"),
+                    curriculum_id:  +this.urls[0],
+                    product_id: this.getProductId,
+                    rate_state: 0,
+                    student_catalog_ids
+                }
+                let fns = () => {
+                    if(fn) fn()
+                }
+                await axios.post(apiurl + '/video/video/catalog_record_change', da)
+                await fns()
+            },
+            getScoreData(list, d = []){
+                list.map((t) => {
+                    if(t.hasOwnProperty('content_children')&&t.content_children.length>0){
+                        t.content_children.forEach(it => {
+                            d.push({score_table_detail_id: it.id, examiner_answer_score: (it.examiner_answer_score || it.examiner_answer_score === 0) ? +it.examiner_answer_score : null})
+                        })
+                    }
+                    if(t.hasOwnProperty('children')&&t.children.length>0){
+                        return this.getScoreData(t.children, d)
+                    }
+                })
+                return d
+            },
+            scoreFail(types){
+                this.closeScoreModal()
+                if(types == 'active'){
+                    refreshPage()
+                }
+                if(types == 'again'){
+                    let arr = '<%=chapterFirstItemData%>'.split(',')
+                    if(arr.length>0){
+                        let courseFirstId = 0, catalogFirstId = 0
+                        for(let i = 0; i < arr.length; i ++){
+                            let item = arr[i].split('|')
+                            if(item.length==2&&item[0] == this.activeCatalogId) {
+                                courseFirstId = item[0]
+                                catalogFirstId = item[1]
+                                break;
+                            }
+                        }
+                        if(courseFirstId&&catalogFirstId){
+                            this.noclearVideo(+catalogFirstId, () => {
+                                refreshPage()
+                            }, [+catalogFirstId])
+                        }
+                    }
+                }
+            },
+            closeScoreLeft(){
+                this.showScore = -1 
+                this.tabtype = 1
+                this.tabScoretype = 1
+                this.isShowTabbarClose = true
+                this.tabbarViewStyle = 'width: 330px;'
+                this.$nextTick(() => {
+                    document.getElementById('catalog-main').scrollTop = this.scorllTabHeight
+                })
+            },
+            saveScore(bool){
+                let da = this.getScoreData(this.scList)
+                let d = {
+                    score_table_id: this.scInfo.id, 
+                    examiner_score_table_id: this.examiner_score_table_id,
+                    score_table_details: da,
+                    catalog_id: this.scoreInfoId
+                }
+                let url = bool ? 'scoreByExaminer' : this.isFinishScore ? 'submitScoreByExaminer' : 'scoreByExaminer'
+                PostData('product/curriculum_online_catalog/' + url, d).then(r => {
+                    if(r.res_code == 1){
+                        this.closeScoreLeft()
+                        if(this.isFinishScore&&!bool) {
+                            this.isScoreSuccess = r.data.pass_state
+                            if(r.data.pass_state === 1 ) {
+                                this.isScorePass(this.activeScoreIndex, this.examiner_score_table_id)
+                            }else this.scFinshShow = true
+                            this.scoreResult = r.data
+                        }
+                    }
+                })
+            },
+            closeAnalysis(){
+                this.showAnalysis = -1
+                this.tabbarViewStyle = 'width: 330px;'
+            },
+            setScorllPos(){
+                this.$nextTick(() => {
+                    let arr = document.getElementsByClassName('sc-input')
+                    for(let i = 0; i < arr.length; i ++){
+                        if(arr[i].value === ''){
+                            arr[i].focus();
+                            document.getElementById('score-tables-id').scrollTop = arr[i].offsetTop - 200
+                            break;
+                        }
+                    }
+                })
+            },
+            openScore(catalog_id, i, next_catalog_id, section_id, score_finish_state,score_info_id,changes_curid, fn){
+                this.isShowTabbarClose = false
+                this.isActiveVideo = false
+                // activeItemId = score_info_id
+                this.activeScoreItem = {catalog_id, i, next_catalog_id, section_id, score_finish_state,score_info_id,changes_curid}
+                // this.isDisableScore = score_finish_state == 2 && this.study_mode == 1
+                this.changeURLParam('curid',changes_curid)
+                this.scoreInfoId = score_info_id
+                this.isDisableScore = false
+                this.nextCataLogId = next_catalog_id
+                if(this.showScore != 1){
+                    this.activeCatalogId = catalog_id
+                    this.activeScoreIndex = i
+                    PostData('product/curriculum_online_catalog/getScoreTableWeb',{ catalog_id, section_id }).then(r => {
+                        if(r.res_code == 1){
+                            this.info_score_state = r.data.examiner_score_table_state //-1未通过，0=答题中,1=通过
+                            this.examiner_score_table_id = r.data.examiner_score_table_id
+                            this.scInfo = r.data.score_table_info
+                            this.scList = r.data.score_table_list
+                            this.scoreResultData = 0
+                            this.isFinishScore = 0
+                            if(r.data.examiner_score_table_state === 1){
+                                this.showAnalysis = 1
+                                this.tabbarViewStyle = 'width: 720px;'
+                                this.isScFinsh()
+                                if(fn) fn()
+                            }else{
+                                this.showScore = 1 
+                                this.tabbarViewStyle = 'width: 600px;'
+                                this.isScFinsh()
+                                // if(!fn) this.recordChange(section_id, next_catalog_id)
+                                this.setScorllPos()
+                                this.changeScrollPostion(section_id, 'score')
+                                this.noclearVideo(section_id, fn)
+                            }
+                            this.$forceUpdate()
+                        }
+                    })
+                    this.durationChange(section_id)
+                }
+            },
+            expressionVideo(){
+               this.modalVideoEnd = false
+            },
+            setCatalogType(){
+                this.checkMonte()
+            },
+            showModal(){
+                this.qaShow = false
+                const URLS = window.location.href;
+                console.log('<%=res.data.curriculum_detail[curidindex].finish_state%>','log2', '<%=res.data.curriculum_detail[curidindex].is_comment%>', '<%=res.data.curriculum_detail[curidindex].is_pop%>'  );
+                if ('<%=res.data.curriculum_detail[curidindex].finish_state%>' == 2) {
+                    console.log('<%=res.data.curriculum_detail[curidindex].is_comment%>', this.isScoreState,'KMM');
+                    if ('<%=res.data.curriculum_detail[curidindex].is_comment%>' === '0'&&this.isScoreState) {
+                        if(player) player.dispose()
+                        if(this.isScoreState) this.modalScoreModal(true)
+                    }else{
+                        if ('<%=res.data.curriculum_detail[curidindex].is_pop%>' == 0) {
+                            document.getElementById("isfinished").style.display = "flex"
+                            axios.post(apiurl + "/video/video/change_pop", {
+                                curriculum_id: +this.urls[0],
+                                token: Cookies.get("<%= token %>")
+                            }).then( (res) => {
+                            })
+                        }
+                    }
+                    if (('<%=res.data.curriculum_detail[curidindex].is_comment%>' == 1&&this.isScoreState || !this.isScoreState) && '<%=res.data.curriculum_detail[curidindex].is_pop%>' == 1) {
+                        if ('<%=res.data.curriculum_detail[curidindex + 1]%>') {
+                            let lastCatalogList = '<%=lastCatalogList%>'.split(',')
+                            console.log(lastCatalogList,'lastCatalogList');
+                            const catalog_id = '<%=res.data.last_video_section.catalog_id%>'
+                            const rate_state = +'<%=res.data.last_video_section.rate_state%>'
+                            // if(window.location.href.includes('catalogCurid')){
+                            //     this.setCatalogType()
+                            //     let str = window.location.href.split('catalogCurid=')[1]
+                            //     this.changeURLParam('curid', str, true)
+                            // }else{
+                                if(lastCatalogList.includes(catalog_id)&&rate_state ===1){
+                                    this.changeURLParam('curid','<%=next_cur_id%>')
+                                    window.location.reload()
+                                }else this.setCatalogType()
+                            // }
+                        }else {
+                            // if(window.location.href.includes('catalogCurid')){
+                            //     this.setCatalogType()
+                            //     let str = window.location.href.split('catalogCurid=')[1]
+                            //     this.changeURLParam('curid', str, true)
+                            // }else 
+                            this.setCatalogType()
+                        }
+                    }
+                }else {
+                    // if(window.location.href.includes('catalogCurid')){
+                    //     this.setCatalogType()
+                    //     let str = window.location.href.split('catalogCurid=')[1]
+                    //     this.changeURLParam('curid', str, true)
+                    // }else 
+                    this.setCatalogType()
+                }
+                // is_comment 是否评价 res.data.curriculum_detail[0].finish_state == 2 课程完成 is_pop 学习完是否已提示
+            },
+            async setLogId(){
+                let logId = 0
+                if(sessionStorage.getItem('AddStudentLogId')) logId = sessionStorage.getItem('AddStudentLogId')
+                else{
+                    if(getCookies("met_web_token")){
+                        let r = await PostData('student_log/addStudentLog')
+                        if(r.res_code==1){
+                            sessionStorage.setItem('AddStudentLogId',r.data.log_id)
+                            logId = r.data.log_id
+                        }
+                    }
+                }
+                return logId
+            },
+            sendLogFirst(time){
+                this.setLogId().then(log_id => {
+                    if(log_id){
+                        let da = {
+                            organization_id: +localStorage.getItem('MechanismIds'),
+                            log_id: +log_id,
+                            obj_id: +getCookies("PRODUCTID"),
+                            obj_type: 1,
+                            duration: time ? 60 : 0,
+                        }
+                        PostData('student_log/recordStudentLog',da)
+                    }
+                })
+            },
+            sendLogTypes(time){
+                // 线上自学1,线上集中2,线下3
+                if(this.logTime) clearInterval(this.logTime)
+                this.logTime = setInterval(() => {
+                    this.sendLogFirst(time)
+                }, time)
+            },
+            getScoreState(){
+                this.sendLogFirst(0)
+                this.sendLogTypes(60000)
+                this.qaShow = false
+                const productInfo = '<%=product_info%>'.split(',')
+                const [study_mode, study_count, user_study_count, is_alert, student_product_id, student_product_state, qa_state] = productInfo
+                const evaluate_state = '<%=res.data.curriculum_detail[curidindex].evaluate_state%>'
+                this.isScoreState = +evaluate_state
+                this.isLastSates = (+user_study_count + 1) === (+study_count)
+                this.study_mode = +study_mode
+                const item_type = '<%=res.data.last_video_section.item_type%>'
+                if(this.isScoreState){
+                    this.evaluateTit = []
+                    let curriculum_id = '<%=res.data.curriculum_detail[curidindex].id%>'
+                    PostData('product/getEvaluateByProduct',{ product_id: this.getProductId, curriculum_id}).then(res => {
+                        res.data.curriculum_evaluate.map((t, i) => {
+                            this.evaluateTit.push([t.evaluate_content, 0, 0, t.id])
+                        })
+                    })
+                }
+                if(item_type === 'deletes') {
+                    this.$Message.info('课程已发生变化，之前学习的章节已删除 ！');
+                }else { 
+                if ('<%=res.data.curriculum_detail[curidindex].is_lock%>' === 'false') {
+                    // console.log(study_mode, is_alert,'study_mode == 1&&is_alert')
+                    if(study_mode == 1&&is_alert == 1) {
+                        const state = +student_product_state
+                        const title = state === 0 ? '本次考核失败，您的学习次数已达上限，该课程失效，若需继续学习，请重新购买课程！' : 
+                        `该课程限制学习次数最多${study_count}次，您已学习${user_study_count}次，现开启第${+user_study_count + 1}轮学习，请认真学习，在限制次数内，通过最终考核，否则，课程将会失效！`
+                        this.$Modal.info({
+                            render: (h) => {
+                                return h('div', {style: {display: 'flex',flexDirection: 'column', alignItems: 'center'}},[
+                                    h('Icon', {props: {type: 'ios-information-circle', size: 35, color: '#faad14'}}),
+                                    h('p', {style: {textAlign: 'left', marginTop: '20px', fontSize: '16px'}} , title),
+                                ])
+                            },
+                            okText: state === 0 ? '返回' : '知道了',
+                            onOk: () => {
+                                if(state === 0){
+                                    window.location.href = '/index#/my-starts/course'
+                                }else{
+                                    PostData('student_product/updateStudentProduct', {student_product_id: +student_product_id, is_alert: 0}).then(r => {
+                                        if(r.res_code) this.showModal()
+                                    })
+                                }
+                            }
+                        });
+                    }else this.showModal()
+                }else this.$Message.info('课程暂未解锁 ！')
+                }
+            },
+            replyDeletes(t, i, it, l){
+                PostData('product/removeAnswer', {answer_id: it.id}).then((r) => {
+                    if(r.res_code == 1) {
+                        t.answers.splice(l, 1)
+                        --t.answer_count 
+                        this.askList.splice(i, 1, t)
+                        this.list.splice(i, 1, t)
+                    }
+                })
+            },
+            noteEdit(t, i){
+                t.isEdit = true
+                this.noteList2.splice(i, 1, t)
+            },
+            noteDelete(t,i){
+                this.$Modal.confirm({
+                    title: '提示',
+                    content: '<p>确定要删除该笔记 ？</p>',
+                    onOk: () => {
+                        PostData('product/removeNote', {note_id: t.id}).then((r) => {
+                            if(r.res_code == 1){
+                                if(this.noteList2.length == 1)  this.qaShow = false
+                                this.getList()
+                            }
+                        })
+                    }
+                })
+            },
+            noteConfirm(t,i){
+                setTimeout(() => {
+                    let d = {
+                        note_id: t.id, 
+                        note: this.parseDom(document.getElementById('noteChangeHtmls'+this.activeIndex).firstChild)
+                    }
+                    PostData('product/modifyNote', d).then((r) => {
+                        if(r.res_code == 1){
+                            this.noteCancel(t, i)
+                            this.$Message.info(r.msg)
+                            this.getList()
+                            if(this.noteList2.length == 1)  this.qaShow = false
+                        }
+                    })
+                }, 100)
+            },
+            noteCancel(t,i){
+                this.activeItem = null;
+                this.activeIndex = 0
+                t.isEdit = false
+                t.htmls = t.note
+                this.noteList2.splice(i, 1, t)
+            },
+            askCancel(t,i){
+                t.isReply = false
+                t.replyVal = ''
+                this.list.splice(i, 1, t)
+            },
+            askPreservation(t, i){
+                if(t.replyVal){
+                    let da = {
+                        question_id: t.id, 
+                        answer: t.replyVal
+                    }
+                    this.add('product/addAnswerByStudent', da)
+                }else this.$Message.info('请输入你的回复')
+            },
+            modalOperationalNote(type = false){
+                document.getElementById('operational-note-ask-view').style.display = type ? 'block' : 'none'
+            },
+            clearDoms(){
+                this.$refs.changeHtmlsViews.setAttribute('id', 'ask-textarea-view-contenteditable')
+                this.$refs.changeHtmlsViews.setAttribute('contenteditable', true)
+                let DOM = this.$refs.changeHtmlsViews.children
+                if(DOM.length>0){
+                    for(let i = 0; i < DOM.length; i++){
+                        if(i)DOM[i].remove()
+                    }
+                    let DOM2 = this.$refs.changeHtmlsViews.childNodes
+                    if(DOM2.length>1){
+                        for(let i = 0; i < DOM2.length; i++){
+                            if(i)DOM2[i].remove()
+                        }
+                    }
+                    if(DOM2.length>1) this.clearDoms()
+                }
+                this.$refs.changeHtmlsViews.innerText = ""
+                console.log(DOM, this.$refs.changeHtmlsViews);
+            },
+            add(url, d){
+                PostData(url, d).then((r) => {
+                    this.$Message.info(r.msg)
+                    this.clearDoms()
+                    if(r.res_code == 1) {
+                        this.keyword_type = 'ALL'
+                        this.modalTit = '全部问答'
+                        this.getList()
+                        this.modalOperationalNote()
+                        this.qaShow = false
+                        this.htmls = ''
+                    }
+                })
+            },
+            confirm(){
+                let d = {
+                    curriculum_id: +this.urls[0],
+                    product_id: this.getProductId,
+                }
+                if(this.tabtype == 2){
+                    if(this.title){
+                        d.title = this.title
+                        d.detail = this.parseDom(document.getElementById('ask-textarea-view-contenteditable'), true)
+                        this.add(this.addUrl, d)
+                    }else this.$Message.info('请一句话说说明你的问题!')
+                }
+                if(this.tabtype == 3){
+                    console.log(document.getElementById('ask-textarea-view-contenteditable'),'km');
+                    if(!this.showAskInit){
+                            // d.note = this.parseDom(this.$refs.changeHtmls)
+                            d.note = this.parseDom(document.getElementById('ask-textarea-view-contenteditable'), true)
+                            this.add(this.addUrl, d)
+                    }else this.$Message.info('请输入笔记内容')
+                }
+            },
+            writeRply(t, i){
+                t.isReply = true
+                this.list.splice(i, 1, t)
+            },
+            getList(type = ''){
+                let d = this.tabtype == 3 ? {curriculum_id:  +this.urls[0],product_id:+getCookies('PRODUCTID')} : {
+                    curriculum_id:  +this.urls[0],
+                    keyword_type: this.keyword_type, 
+                    page_num: 1, 
+                    page_size: 999999,
+                    product_id:+getCookies('PRODUCTID')
+                }
+                PostData(this.listUrl, d).then((r) => {
+                    if(r.res_code == 1){
+                        if(this.tabtype == 2) {
+                            this.list = r.data.data || []
+                            this.list.map((t) => {
+                                t.isReply = false
+                                t.replyVal = ''
+                            })
+                            if(type == 'drop') this.askList = this.list
+                            const { answer_count, count } = r.data
+                            this.askInfo = { answer_count, count }
+                        }
+                        if(this.tabtype == 3){
+                            this.noteList = r.data.notes || []
+                            this.noteList.map((t) => {
+                                t.isEdit = false
+                                t.htmls = t.note
+                            })
+                            this.noteList2 = this.noteList
+                            this.nodeCount = r.data.note_count
+                        }
+                    }
+                })
+            },
+            parseDom(node, type = false) {
+                if(type)  node.removeAttribute('contenteditable')
+                node.id = ''
+                let tmpNode = document.createElement( "div" );  
+                tmpNode.appendChild( node.cloneNode( true ) );  
+                let str = tmpNode.innerHTML;  
+                tmpNode = node = null; 
+                return str;  
+            },
+            handleFormatError(file) {
+                this.$Message.warning('请上传图片');
+            },
+            handleActiveFile(t, i){
+                this.activeItem = t;
+                this.activeIndex = i
+            },
+            handleBeforeUpload(file) {
+                this.fileSize = file.size / (1024 * 1024);
+                if (this.maxFileSize > 0 && this.fileSize > this.maxFileSize) {
+                    this.$Modal.info({
+                        title: '提示',
+                        content: '文件过大',
+                        onOk: () => {
+                        }
+                    });
+                }
+                this.handleGetassignKey(file);
+                return false
+            },
+            // 从oss上获取assignKey;
+            handleGetassignKey(file_item, insert) {
+                const ossHost = 'https://sfile.9mededu.com';
+                var date = new Date(); //dscj-app,user_task
+                date = date.toGMTString();
+                this.get_sign(file_item.type, date, this.uploadConfig.bucket, this.uploadConfig.dir, file_item.name, 'POST')
+                    .then(res => {
+                        if (res.data.res_code == 1) {
+                            const formData = new FormData();
+                            this.resourse_url = res.data.data.filename;
+                            formData.append('key', res.data.data.filename);
+                            formData.append('OSSAccessKeyId', res.data.data.accessKeyID);
+                            formData.append('success_action_status', '200');
+                            formData.append('signature', res.data.data.sign);
+                            formData.append('policy', res.data.data.policyBase64);
+                            formData.append('file', file_item);
+                            this.handleUploadFile(formData, encodeURI(ossHost));
+                        }
+                    })
+            },
+            // 上传到oss上
+            handleUploadFile(form_data, url) {
+                var vm = this;
+                axios({
+                    method: 'POST',
+                    url: url,
+                    data: form_data,
+                    onUploadProgress: function (progressEvent) {
+                        var progress = Math.round(progressEvent.lengthComputable ? progressEvent.loaded *
+                            100 / progressEvent.total : 0);
+                        vm.percentage = progress;
+                    },
+                }).then(res => {
+                    let imgs = url + '/' + this.resourse_url;
+                    if(this.tabtype == 3&&this.activeItem){
+                        this.activeItem.htmls = `<div>${this.parseDom(document.getElementById('noteChangeHtmls'+this.activeIndex).firstChild)}<img style='width:100%;margin:10px 0;' class='img_url' src='${imgs}'/> <div/>`
+                        this.noteList2.splice(this.activeIndex, 1, this.activeItem)
+                    }else{
+                        let editer = document.getElementById('ask-textarea-view-contenteditable');
+                        editer.focus();
+                        document.execCommand('insertHTML', false, `<img style='width:100%;marginBottom: 10px;marginTop: 10px' class='img_url' src='${imgs}'/>`);
+                    }
+                    this.$forceUpdate()
+                });
+            },
+            //获取签名
+            get_sign(content_type,date,bucket,dir,filename,type) {
+                return axios.post(apiurl + '/upload/get_sign',{token: Cookies.get("<%= token %>"),content_type:content_type,date:date,bucket:bucket,dir:dir,filename:filename,type:type});
+            },
+            seeAsk(t){
+                this.activeItem = null;
+                this.activeIndex = 0
+                this.isAskSee = true
+                this.askList = [ t ]
+                this.noteList2 = [ t ]
+                this.qaShow = true
+            },
+            checkqa() {
+                this.activeItem = null;
+                this.activeIndex = 0
+                this.isAskSee = false
+                this.askList = this.list;
+                this.noteList2 = this.noteList
+                this.qaShow = true
+            },
+            dropClick(item) {
+                this.modalTit = item
+                let obj = {'全部问答': 'ALL', '精选问答': 'CHOICENESS', '我的问答': 'MY'}
+                this.keyword_type = obj[item]
+                this.getList('drop')
+            },
+            close1(){
+                console.log('ttt');
+                this.clearDoms()
+                this.modalOperationalNote()
+            },
+            setFocusAsk(){
+                this.$refs.changeHtmlsViews.focus()
+            },
+            focusAsk(){
+                this.showAskInit = false
+                this.askHtmlsInit = ''
+            },
+            openModal(){
+                this.title = ''
+                this.showAskInit = true
+                this.askHtmlsInit = this.tabtype == 2 ? '详细描述你的提问' : '请输入笔记内容'
+                this.htmls = ''
+                this.$forceUpdate();
+                this.modalOperationalNote(true)
+            },
+            changeScoreTab(types){
+                this.tabtype = types
+                this.tabScoretype = types
+                if(types == 2 || types == 3) {
+                    this.getList()
+                }
+            },
+            changeTab(types){
+                this.tabtype = types
+                if(types == 2 || types == 3) {
+                    this.getList()
+                    this.pauseVideo()
+                }
+            },
+            showTypes(url) {
+                let urldress = url.substring(url.length - 3, url.length)
+                if (urldress == 'mp4' || urldress == 'mov' || urldress == 'avi') {
+                    return true
+                } else {
+                    return false
+                }
+            },
+            next(index) {
+                this.showtests = index
+            },
+            last(index) {
+                this.showtests = index
+            },
+            countdoun(numb) {
+                let anumb = numb--
+                if (this.testtypes == 1) {
+                    this.countdowNumber = anumb
+                }
+                this.countdownfuc = setInterval(()=>{
+                    let anumbs = numb--
+                    if (anumbs == 0) {
+                        upAnswer()
+                        clearTimeout(this.countdownfuc)
+                    } else {
+                        if (this.testtypes == 1) {
+                            this.countdowNumber = anumbs
+                        }
+                    }
+                }, 1000);
+            },
+            getDownData(id, type, next_catalog_id, da){
+                this.nextCataLogId = next_catalog_id
+                if(da){
+                activeItemId = +id
+                let list = window.location.search.replace(/['?','curid=','product_id=']/g, "").replace( /&/g, ",").split(",");
+                var vm = this
+                if(resultContainer2)  resultContainer2.style.display = "none";
+                if(resultContainer) resultContainer.style.display = "none";
+                this.showTestView = false
+                this.modalDataShow = true
+                this.dataTitle = da.group_name
+                this.downDataUrl = da.attachment_url
+                this.dataTitle2 = da.attachment_name
+                this.pauseVideo()
+                this.getFileKey()
+                this.recordChange(id, next_catalog_id)
+                }
+                this.durationChange(id)
+            },
+            setShow(t){
+                if(t){
+                    const now = new Date().getTime()
+                    const time = new Date(t).getTime()
+                    return now < time
+                }else return false
+            },
+            liveItem(score_id, catalog_id, catalog_type, next_catalog_id, unlock_time, unlock_type, link_url, group_name, play_start_time, author_key, is_mudo, change_curid){
+                // console.log(catalog_id, catalog_type, next_catalog_id, unlock_time, unlock_type,link_url, group_name, play_start_time, change_curid, 'KMKM');
+                this.activeScoreId = score_id
+                this.setActiveSty(catalog_id)
+                this.changeScrollPostion(catalog_id, 'a')
+                this.linkTitle = group_name ? group_name : '直播课程地址'
+                this.linkUrl = link_url
+                this.linkAuthorKey = author_key
+                this.linkIsMudo = is_mudo
+                this.linkId = catalog_id
+                let fn = () => {
+                    this.changeURLParam('curid',change_curid)
+                    activeItemId = +catalog_id
+                    this.nextCataLogId = next_catalog_id
+                    if(!this.activeCataLogFinish1.includes(catalog_id)) this.activeCataLogFinish1.push(catalog_id)
+                    if(link_url) {
+                        this.pauseVideo()
+                        this.showTestView = false
+                        this.modalDataShow = false
+                        this.modalLink = true
+                        this.recordChange(catalog_id, next_catalog_id)
+                        this.durationChange(catalog_id)
+                        if(sessionStorage.getItem('DirectCompletion')){
+                            this.modalLink = false
+                            this.linkTimeout&&this.linkTimeout.clearTimeout()
+                            this.linkTimeout = setTimeout(() => {
+                                PostData('v2/video/sectionComplete', { 
+                                    curriculum_catalog_id: activeItemId,
+                                    curriculum_id:  +this.urls[0],
+                                    catalog_id: null
+                                }).then(r => {
+                                    this.sectionRescode = r.res_code
+                                    if(r.res_code == 1) {
+                                        this.modalTip = true
+                                        this.modalTitle = '已完成直播课程的学习'
+                                    }
+                                })
+                                sessionStorage.removeItem('DirectCompletion')
+                            }, 10000)
+                        }
+                    }
+                    else this.deleteCatalog()
+                }
+                if(this.setShow(play_start_time)){
+                    this.modalLink = true
+                    this.isLive = false
+                    this.livePlayTime = play_start_time
+                }else { 
+                    this.isLive = true
+                    fn()
+                }
+            },
+            async openLink(linkUrl, id){
+                let urlData = await PostData('product/curriculum_online_catalog/getMudoLink', {mudo_url: linkUrl[1], id})
+                await urlData.res_code == 1&&window.open(urlData.data)
+            },
+            seelink(){
+                this.modalLink = false
+                let url = (this.linkUrl.includes('https://') || this.linkUrl.includes('http://')) ? this.linkUrl : 'http://' + this.linkUrl
+                if(this.linkIsMudo == 1&&this.linkAuthorKey){
+                    this.openLink(url.split('?'), this.linkId)
+                }else  window.open(url)
+                this.linkTimeout&&this.linkTimeout.clearTimeout()
+                this.linkTimeout = setTimeout(() => {
+                    PostData('v2/video/sectionComplete', { 
+                        curriculum_catalog_id: activeItemId,
+                        curriculum_id:  +this.urls[0],
+                        catalog_id: null
+                    }).then(r => {
+                        this.sectionRescode = r.res_code
+                        if(r.res_code == 1) {
+                            this.modalTip = true
+                            this.modalTitle = '已完成直播课程的学习'
+                        }
+                    })
+                }, 10000)
+            },
+            closeLinkModal(){
+                this.modalLink = false
+            },
+            // 下载文件
+            download(url) {
+                let link = document.createElement("a");
+                link.style.display = "none";
+                link.href = url;
+                link.setAttribute("download", this.dataTitle2);
+                document.body.appendChild(link);
+                link.click();
+            },
+            getFileKey(){
+                var date = new Date();
+                const fileUrl = this.downDataUrl.split('/')
+                date = date.toGMTString();
+                let da = {
+                    content_type: '',
+                    date,
+                    bucket: "jhyl-static-file",
+                    dir: fileUrl[fileUrl.length - 2],
+                    filename: fileUrl[fileUrl.length - 1] + '?response-content-disposition=attachment; filename=' + this.dataTitle2 + '&response-content-type=application/octet-stream',
+                    type: 'GET'
+                }
+                PostData('upload/get_sign', da).then(r => {
+                    if(r.res_code == 1) this.authorization = r.data
+                })
+            },
+            continueClass(){
+                this.modalTitle = ''
+                this.modalTip = false
+                refreshPage()
+            },
+            durationChange(id){
+                var vm = this
+                axios.post(apiurl + "/video/video/catalog_duration_change", {
+                    token: Cookies.get("<%= token %>"),
+                    curriculum_catalog_id: +id,
+                    curriculum_id:  +this.urls[0],
+                    position: player ? player.getCurrentTime() : 0,
+                    duration: 0,
+                    organization_id: +localStorage.getItem('MechanismIds')
+                }).then( (res) => {
+                    if (res.data.res_code == 1 && res.data.data.face_state == 1 && res.data.data.need_certify == 1&&res.data.data.is_open_auth === 1) this.userCks(res)
+                })
+            },
+            goDownDetail(){
+                this.modalTitle = '下载成功'
+                this.modalDataShow = false
+                this.download(this.downDataUrl + '?response-content-disposition=attachment; filename=' + encodeURIComponent(this.dataTitle2) + '&response-content-type=application/octet-stream&' + this.authorization.param)
+                this.modalTip = true
+                PostData('v2/video/sectionComplete', { 
+                    curriculum_catalog_id: activeItemId,
+                    curriculum_id:  +this.urls[0],
+                    catalog_id: null
+                }).then(r => {
+                    this.sectionRescode = r.res_code
+                })
+            },
+            getvidetest(score_id, a, d, finish_state ,next_catalog_id,change_curid) {
+                this.activeScoreId = score_id
+                this.setActiveSty(a)
+                this.changeScrollPostion(a, 'a')
+                this.changeURLParam('curid',change_curid)
+                if(!this.activeCataLogFinish1.includes(a)) this.activeCataLogFinish1.push(a)
+                this.nextCataLogId = next_catalog_id
+                this.changeCurid = change_curid
+                this.activeFinishState = finish_state
+                activeItemId = a
+                let list = window.location.search.replace(/['?','curid=','product_id=']/g, "").replace( /&/g, ",").split(",");
+                var vm = this
+                this.testtypes = d
+                var changeicon = document.getElementById('a' + a).parentNode.childNodes[1]
+                if (changeicon.className == 'nosee') {
+                    changeicon.src = "/img/state1.png"
+                }
+                var vm = this
+                axios.post(apiurl + '/video/video/test_get_detail', {
+                    curriculum_catalog_id: parseInt(a),
+                    token: Cookies.get("<%= token %>")
+                }).then( (res) => {
+                    vm.resLength = res.data.data
+                    if(this.resLength.length>0){
+                        this.pauseVideo()
+                        modalMask.style.display = "block"
+                        document.getElementById('modal-mask-title').innerText = d == 2 ? '情景案例' : '随堂测验'
+                        if(resultContainer2) resultContainer2.style.display = "none";
+                        resultContainer.style.display = "none";
+                        this.isTest = d == 1
+                        this.isTestStart = d == 1
+                        this.isShowClose = true
+                        this.isLimitFinish = false 
+                        if(d == 1) { 
+                            this.testInfo = res.data.data[0]
+                            if(this.testInfo.test_mode&&this.testInfo.test_count) this.isTestDisabled = (this.testInfo.test_count - this.testInfo.user_test_count) === 0
+                            if(this.study_mode == 1&&finish_state==2){ //编号 2775 当产品限制次数时， 测验可以查看， 打开的页面保留原有做题痕迹
+                                this.isTestDisabled = true
+                                this.isLimitFinish = true
+                                this.startTest()
+                            }
+                            this.currNum = arabiaToSimplifiedChinese(this.testInfo.test_count - this.testInfo.user_test_count)
+                        }else { 
+                            this.showTestView = true
+                            this.isTestDisabled = false
+                        }
+                        this.resLength.map((item, l) => {
+                            item.content = JSON.parse(item.content)   
+                            item.limit = this.isLimitFinish
+                            if(this.isLimitFinish){
+                                const { answerList } = item.content
+                                if(answerList.length>0){
+                                    answerList.map((ix, m) => {
+                                        ix.limitCom = item.answers.includes(m)
+                                    })
+                                }
+                            }
+                        })
+                        this.recordChange(a, next_catalog_id)
+                    }else this.deleteCatalog()
+                })
+                this.durationChange(a)
+            },
+            uncheck(){
+                for (let x = 0; x < document.getElementsByTagName('input').length; x++) {
+                    document.getElementsByTagName('input')[x].checked = false
+                }
+                for (let z = 0; z < document.getElementsByClassName("el-checkbox__label").length; z++) {
+                    document.getElementsByClassName("el-checkbox__label")[z].style.color = "#333333"
+                }
+            },
+            reQuestion() {
+                this.testclose()
+                if(resultContainer2)  resultContainer2.style.display = "none";
+                resultContainer.style.display = "none";
+                this.showTestView = false
+                if(this.isTestRefrch) {
+                    if(this.isLastSates){
+                        this.$Modal.info({
+                            render: (h) => {
+                                return h('div', {style: {display: 'flex',flexDirection: 'column', alignItems: 'center'}},[
+                                    h('Icon', {props: {type: 'ios-information-circle', size: 35, color: '#faad14'}}),
+                                    h('p', {style: {textAlign: 'left', marginTop: '20px', fontSize: '16px'}} , '本次考核失败，您的学习次数已达上限，该课程失效，若需继续学习，请重新购买课程！'),
+                                ])
+                            },
+                            okText: '返回',
+                            onOk: () => {
+                                window.location.href = '/index#/my-starts/course'
+                            }
+                        });
+                    }else window.location.href = '/index#/my-starts/course'
+                }else{
+                    this.showtests = 0
+                    this.countdowNumber = null
+                    if(this.countdownfuc) clearTimeout(this.countdownfuc)
+                    this.uncheck()
+                    resultContainer2.style.display = "none";
+                    resultContainer.style.display = "none";
+                    this.showTestView = false
+                    this.getvidetest(this.activeScoreId, +activeItemId, this.testtypes, this.activeFinishState,this.nextCataLogId,this.changeCurid);
+                    for (let k = 0; k < document.getElementsByTagName("input").length; k++) {
+                        document.getElementsByTagName("input")[k].style.color = "rgb(20, 17, 17)"
+                    }
+                }
+            },
+            testclose() {
+                this.countdowNumber = null
+                if(this.countdownfuc) clearTimeout(this.countdownfuc)
+                this.uncheck()
+                modalMask.style.display = 'none'
+                this.showtests = 0
+                this.playVideo()
+            },
+            deleteCatalog(){
+                this.$Modal.info({
+                    title: '提示',
+                    content: '课程已发生变化，当前章节已删除 ！',
+                    okText: '好的，知道了',
+                    onOk: () => {
+                        refreshPage()
+                    }
+                })
+            },
+            getItemData(score_id, catalog_id, catalog_type, next_catalog_id, position,change_curid){
+                this.activeScoreId = score_id
+                this.setActiveSty(catalog_id)
+                this.changeURLParam('curid',change_curid)
+                activeItemId = +catalog_id
+                PostData('curriculum_online/getSectionDetail', {section_id: +catalog_id}).then(res => {
+                    if(res.res_code == 1) {
+                        this.nextCataLogId = next_catalog_id
+                        if(!this.activeCataLogFinish1.includes(catalog_id)) this.activeCataLogFinish1.push(catalog_id)
+                        if(catalog_type === 3) {
+                            if(res.data.data_list.length>0) { 
+                                this.getDownData(+catalog_id, catalog_type, next_catalog_id,{...res.data.data_list[0], group_name: res.data.section_info.group_name})
+                                this.changeScrollPostion(catalog_id, 'a')
+                            }else this.deleteCatalog()
+                        }
+                        if(catalog_type === 0) {
+                            if(res.data.video_list.length>0) { 
+                                let activeItem = []
+                                let score_fn = async() => {
+                                    let scoreList = '<%=firstVideoAndScore%>'.split(',')
+                                    console.log(scoreList,'scoreList');
+                                    if(scoreList.length>0){
+                                        let fn = () => {
+                                            scoreList.map((t) => {
+                                                let item = t.split('|')
+                                                if(item.length == 7){
+                                                    let itemIds = item[0].split('/')
+                                                    if(itemIds.includes(String(catalog_id))&&this.showScore != 1){
+                                                        activeItem = item
+                                                    }
+                                                }
+                                            })
+                                        }
+                                        let fn2 = async() => {
+                                            if(activeItem.length == 7){
+                                                let item = activeItem
+                                                await this.openScore(+item[1], +item[2], +item[3], +item[4], +item[5], +item[6], change_curid, () => {
+                                                    getvideourl(+catalog_id, catalog_type, next_catalog_id, position ,res.data.video_list[0], change_curid)
+                                                })
+                                            }
+                                        }
+                                        await fn()
+                                        await fn2()
+                                    }
+                                }
+                                let getVideo = () => {
+                                    if(activeItem.length != 7){
+                                        getvideourl(+catalog_id, catalog_type, next_catalog_id, position ,res.data.video_list[0], change_curid)
+                                    }
+                                }
+                                (async() => {
+                                    await score_fn()
+                                    await getVideo()
+                                })()
+                            }else this.deleteCatalog()
+                        }
+                    }
+                })
+            },
+            setActiveSty(catalog_id){
+               this.activeCatalogItemId = catalog_id
+            },
+            unlockNoPlay(time, unlock_type, isItOpen, type) {
+                const videoText = `当前课程学习尚未开放，请于<span style="color: red">${time}</span>之后继续进行课程的学习`
+                const testText = `测验尚未开放，请于<span style="color: red">${time}</span>之后完成课程的测验`
+                const caseText = `案例尚未开放，请于<span style="color: red">${time}</span>之后完成课程的案例`
+                const dataText = `当前资料尚未开放下载，请于<span style="color: red">${time}</span>之后进行资料的下载及后续课程的学习`
+                const linkText = `当前课程为直播课程，请于<span style="color: red">${time}</span>之后进行直播课程的学习`
+                const arr = [videoText, testText, caseText, dataText, '', linkText]
+                if(type == 5){
+                    this.unlockTitle = this.setShow(time) ? arr[type] : '该课程暂未解锁！'
+                }else{
+                    this.unlockTitle = unlock_type == 1&&isItOpen == 1 ? arr[type] : '该课程暂未解锁！'
+                }
+                document.getElementById("nobuys").style.display = "flex"
+                document.getElementById("nobuys").style.alignItems = 'center'
+                this.pauseVideo()
+            },
+            testOrData(){
+                const score_id = +'<%=res.data.last_video_section.score_id%>'
+                const next_score_id = +'<%=res.data.last_video_section.next_score_id%>'
+                const catalog_id = +'<%=res.data.last_video_section.catalog_id%>'
+                const type = +'<%=res.data.last_video_section.type%>'
+                const finish = '<%=res.data.last_video_section.finish%>'
+                const finishState = '<%=res.data.last_video_section.finish_state%>'
+                const next_catalog_id = +'<%=res.data.last_video_section.next_catalog_id%>'
+                const position = +'<%=res.data.last_video_section.position%>'
+                const is_lock = '<%=res.data.last_video_section.is_lock%>'
+                const rate_state = +'<%=res.data.last_video_section.rate_state%>'
+                const next_type = +'<%=res.data.last_video_section.next_type%>'
+                const next_position = +'<%=res.data.last_video_section.next_position%>'
+                const next_finish = '<%=res.data.last_video_section.next_finish%>'
+                const next_is_lock = '<%=res.data.last_video_section.next_is_lock%>'
+                const change_cur_id = +'<%=res.data.last_video_section.curriculum_id%>'
+                const unlock_time = '<%=res.data.last_video_section.unlock_time%>'
+                const unlock_type = '<%=res.data.last_video_section.unlock_type%>'
+                const link_url = '<%=res.data.last_video_section.link_url%>'
+                const group_name = '<%=res.data.last_video_section.group_name%>'
+                const play_start_time = '<%=res.data.last_video_section.play_start_time%>'
+                const chapter_id = +'<%=res.data.last_video_section.group_orderby%>'
+                const next_unlock_time = '<%=res.data.last_video_section.next_unlock_time%>'
+                const next_unlock_type = '<%=res.data.last_video_section.next_unlock_type%>'
+                const next_link_url = '<%=res.data.last_video_section.next_link_url%>'
+                const next_group_name = '<%=res.data.last_video_section.next_group_name%>'
+                const next_play_time = '<%=res.data.last_video_section.next_play_time%>'
+                const author_key = '<%=res.data.last_video_section.author_key%>'
+                const is_mudo = '<%=res.data.last_video_section.is_mudo%>'
+                const next_author_key = '<%=res.data.last_video_section.next_author_key%>'
+                const next_is_mudo = '<%=res.data.last_video_section.next_is_mudo%>'
+                const chapter_len = +'<%=res.data.last_video_section.chapter_len%>'
+                console.log(next_type, next_is_lock, next_finish, catalog_id, type, finish, next_catalog_id, is_lock,rate_state,next_type,next_is_lock,change_cur_id,'log5');
+                if(is_lock === 'false'){
+                    if(parseInt(rate_state) === 0) {
+                        if(type == 0 || type == 3) this.getItemData(score_id, catalog_id, type, next_catalog_id, position,change_cur_id)
+                        if(type == 1 || type == 2) this.getvidetest(score_id, catalog_id, type, finishState, next_catalog_id,change_cur_id)
+                        if(type == 4 ) {
+                            if(this.showScore != 1){
+                                this.openScore(chapter_id, chapter_len, next_catalog_id, catalog_id, finishState,catalog_id,change_cur_id)
+                                this.activeScoreId = catalog_id
+                            }
+                        }
+                        if(type == 5) {
+                            this.liveItem(score_id, catalog_id, type, next_catalog_id, unlock_time, unlock_type, link_url, group_name, play_start_time, author_key, is_mudo, change_cur_id)
+                        }
+                    }
+                    if(parseInt(rate_state) === 1&&next_type!='next_type'){
+                        if(next_is_lock === 'false'){
+                            if(next_type == 0 || next_type == 3) this.getItemData(next_score_id, +next_catalog_id, +next_type, catalog_id, next_position, change_cur_id)
+                            if(next_type == 1 || next_type == 2) this.getvidetest(next_score_id, +next_catalog_id, +next_type, next_finish === 'true' ? 2 : 0,catalog_id,change_cur_id)
+                            if(next_type == 5) {
+                                console.log(+next_catalog_id, +next_type, catalog_id, 
+                                next_unlock_time, next_unlock_type, next_link_url, next_group_name, next_play_time,
+                                change_cur_id, 'NEXT_LIVE');
+                                if(next_link_url){
+                                    this.liveItem(next_score_id, +next_catalog_id, +next_type, catalog_id, 
+                                    next_unlock_time, next_unlock_type, next_link_url, next_group_name, next_play_time, next_author_key, next_is_mudo,
+                                    change_cur_id)
+                                }
+                            }
+                            if(next_type == 4){
+                                if(next_finish === 'true'){
+                                    const two_is_lock = '<%=res.data.last_video_section.two_is_lock%>'
+                                    const two_type = '<%=res.data.last_video_section.two_type%>'
+                                    const two_catalog_id = '<%=res.data.last_video_section.two_catalog_id%>'
+                                    const two_position = +'<%=res.data.last_video_section.two_position%>'
+                                    const two_finish = '<%=res.data.last_video_section.two_finish%>'
+                                    const two_unlock_time = '<%=res.data.last_video_section.two_unlock_time%>'
+                                    const two_unlock_type = '<%=res.data.last_video_section.two_unlock_type%>'
+                                    const two_link_url = '<%=res.data.last_video_section.two_link_url%>'
+                                    const two_group_name = '<%=res.data.last_video_section.two_group_name%>'
+                                    const two_play_time = '<%=res.data.last_video_section.two_play_time%>'
+                                    const two_author_key = '<%=res.data.last_video_section.two_author_key%>'
+                                    const two_is_mudo = '<%=res.data.last_video_section.two_is_mudo%>'
+                                    const two_score_id = +'<%=res.data.last_video_section.two_score_id%>'
+                                    console.log(two_type, two_is_lock,'two_is_lock')
+                                    if(two_type!='two_type'){
+                                        if(two_is_lock === 'false'){
+                                            if(two_type == 0 || two_type== 3) this.getItemData(two_score_id, +two_catalog_id, +two_type, catalog_id, two_position,change_cur_id)
+                                            if(two_type == 1 || two_type== 2) this.getvidetest(two_score_id, +two_catalog_id, +two_type, two_finish === 'true' ? 2 : 0, catalog_id,change_cur_id)
+                                            if(two_type == 5) {
+                                                this.liveItem(two_score_id, +two_catalog_id, +two_type, catalog_id,
+                                                two_unlock_time, two_unlock_type, two_link_url, two_group_name, two_play_time, two_author_key, two_is_mudo,
+                                                change_cur_id)
+                                            }
+                                        }
+                                    }else this.$Message.info("课程暂未解锁 ！")
+                                }else {
+                                    if(this.showScore != 1){
+                                        const next_chapter_len = +'<%=res.data.last_video_section.next_chapter_len%>'
+                                        const next_chapter_id = +'<%=res.data.last_video_section.next_chapter_id%>'
+                                        this.openScore(next_chapter_id, next_chapter_len, catalog_id, next_catalog_id, next_finish === 'true' ? 2 : 0,next_catalog_id,change_cur_id)
+                                        this.activeScoreId = next_catalog_id
+                                    }
+                                    // this.modalVideoEnd = true
+                                }
+                            }
+                        }else this.$Message.info('当前章节暂未解锁 ！')
+                    }
+                }else this.$Message.info('当前章节暂未解锁 ！')
+            },
+            checkMonte(){
+                const is_lock = +'<%=res.data.last_video_section.is_lock%>'
+                // console.log(document.getElementById('<%=res.data.last_video_section.catalog_id%>'),is_lock,'log4');
+                // if (document.getElementById('<%=res.data.last_video_section.catalog_id%>')&&is_lock === 'false') {
+                //     document.getElementById('<%=res.data.last_video_section.catalog_id%>').style.color = '#3daaff'
+                //     document.getElementById('<%=res.data.last_video_section.catalog_id%>').parentNode.setAttribute('style',"background-color: #1f1f1f")
+                // }
+                this.testOrData()
+            },
+            modalScoreModal(type = false){
+                document.getElementById('is-show-score-modal').style.display = type ? 'block' : 'none'
+            },
+            closeScore() {
+                this.modalScoreModal()
+            },
+            userCks(res){
+                showcheck.style.display = "block",
+                window.clearInterval(interval2)
+                axios.post(apiurl + '/user/getVerifyToken', {
+                    token: Cookies.get("<%= token %>"),
+                    realname: res.data.data.userinfo.realname,
+                    id_card_num: res.data.data.userinfo.id_card_number
+                }).then( (res2) => {
+                    if (res2.data.res_code == 1) {
+                        var defaultids = Cookies.get("user_id")
+                        let checkurl = encodeURIComponent(payurl +'/myRetest?id='+ defaultids +'')
+                        qrcode.makeCode(res2.data.data.cloudauthPageUrl + '&successRedirect=' + checkurl);
+                        // qrcode.makeCode(res2.data.data.cloudauthPageUrl + '&successRedirect='+ payurl +'/myRetest?'+vm.defaulttoken+'');
+                        modalMask.style.display = "none"
+                        if(player) {
+                            player.pause()
+                            player.dispose()
+                        }
+                        interval1 = setInterval( () =>  {
+                            axios.post(apiurl + '/user/getVerifyResult', {
+                                    token: Cookies.get("<%= token %>"),
+                                }).then( (res3) => {
+                                    if (res3.data.res_code == 1) {
+                                        window.clearInterval(interval1)
+                                        window.location.reload()
+                                    } else if (res3.data.res_code == -112) {
+                                        window.clearInterval(interval1)
+                                    }else console.log(res3.data.msg);
+                                })
+                        }, 1000);
+                    } else {
+                        console.log(res2.data.msg);
+                    }
+                })
+            },
+            recordChange(id, next_catalog_id){
+                next_catalog_id = +next_catalog_id
+                // console.log(this.urls);
+                let da = {
+                    curriculum_catalog_id: parseInt(id),
+                    token: Cookies.get("<%= token %>"),
+                    curriculum_id:  +this.urls[0],
+                    product_id: this.getProductId,
+                    rate_state: 0,
+                    // student_catalog_ids: next_catalog_id&&next_catalog_id != -1 ? [+id, +next_catalog_id] : [+id]
+                    student_catalog_ids: next_catalog_id&&next_catalog_id != -1 ? [+next_catalog_id] : []
+                }
+                console.log(id);
+                axios.post(apiurl + '/video/video/catalog_record_change', da)
+            },
+            setInit(){
+                islogin();
+                islog();
+                this.getScoreState()
+                this.defaulttoken = Cookies.get("<%= token %>")
+            },
+            knows(){
+                PostData('product/modifyGuideScoreTableState', {product_id: +getCookies('PRODUCTID')}).then(r => {
+                    if(r.res_code == 1){
+                        this.setScoreShow(false)
+                        this.setInit()
+                    }
+                })
+            },
+            setScoreShow(bool){
+                console.log(bool,'KM');
+                if(document.getElementById('Introduction-bgs')) document.getElementById('Introduction-bgs').style.display = bool ? 'block' : 'none'
+                if(document.getElementById('isIntroductionBtn1')) document.getElementById('isIntroductionBtn1').style.display = bool ? 'block' : 'none'
+                if(document.getElementById('isIntroductionBtn2')) document.getElementById('isIntroductionBtn2').style.display = bool ? 'none' : 'block'
+            },
+            //改变路由参数同时不跳转页面
+            changeURLParam(name, value, type = false){
+                console.log('pix',value);
+                this.urls[0] = value
+                var url = document.URL, resultUrl = ''
+                var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i')
+                var r = window.location.search.substr(1).match(reg);
+                var replaceText = name + '=' + value;
+                if (r != null) {
+                    var tmp = url.replace(unescape(name + '=' + r[2]), replaceText);
+                    resultUrl = (tmp);
+                } else {
+                    if (url.match('[\?]')) {
+                        resultUrl = url + '&' + replaceText;
+                    }
+                    else {
+                        resultUrl = url + '?' + replaceText;
+                    }
+                }
+                // if(resultUrl.includes('&catalogCurid')&&type){
+                //     resultUrl = resultUrl.split('&catalogCurid')[0]
+                // }
+                console.log(resultUrl,'resultUrl')
+                history.replaceState(null, null, resultUrl)
+            },
+            scoreTips(){
+                const LEN = parseInt('<%=CLEN%>')
+                const msgHei = document.documentElement.clientHeight - (262 + 510 + LEN*40)
+                console.log(msgHei,'msgHei', document.documentElement.clientHeight, (262 + 510 + LEN*40), LEN)
+                this.scorePosSty = msgHei<20 ? 'position: fixed;bottom:120px;z-index:9999' : ''
+                this.setScoreShow(true)
+            },
+            modifyGuideState(type){
+                PostData('product/modifyGuideState', {type})
+            },
+            knowsTips(type){
+                if(type == 2){
+                    this.isQaTips = false
+                    if(this.isNoteState){
+                        this.isNoteTips = true
+                        this.isShowIntroductionBg(this.isNoteTips)
+                    }else {
+                        if(this.isScoreTableTips){
+                            this.scoreTips()
+                        }else { 
+                            document.getElementById('Introduction-bgs').style.display = 'none'
+                            this.setInit()
+                        }
+                    }
+                    this.modifyGuideState(2)
+                }else{
+                    this.isNoteTips = false
+                    this.modifyGuideState(4)
+                    if(this.isScoreTableTips){
+                        this.scoreTips()
+                    }else { 
+                        document.getElementById('Introduction-bgs').style.display = 'none'
+                        this.setInit()
+                    }
+                }
+            },
+            isShowIntroductionBg(bool){
+                const bgItem = document.getElementById('Introduction-bgs')
+                if(bool){
+                    if(bgItem.style.display == 'none') bgItem.style.display = 'block'
+                }else bgItem.style.display = 'none'
+            },
+            async getGuideState(isScoreTable, qaState){
+                // this.setSelectNums()
+                let f1 = async () => {
+                   let guideData = await PostData('product/getGuideState')
+                   let loadings = () => {
+                    document.getElementById('video-loading').style.display = 'none';
+                   }
+                   await loadings()
+                   let isAskTips = false
+                   if(guideData&&guideData.res_code == 1){
+                        const {pc_guide_note_state, pc_guide_qa_state} = guideData.data
+                        this.isQaTips = qaState&&pc_guide_qa_state==0
+                        isAskTips = pc_guide_note_state==0
+                        this.isNoteState = pc_guide_note_state==0
+                        if(this.isQaTips || pc_guide_note_state==0) this.isShowIntroductionBg(this.isQaTips)
+                        if(!this.isQaTips) {
+                            if(pc_guide_note_state==0) this.isNoteTips = true
+                        }
+                    }
+                    let isScoreTable = '<%=isScoreTable%>'
+                    if(isScoreTable === 'true'){
+                        let guideScoreData = await PostData('product/getGuideScoreTableState', {product_id: +getCookies('PRODUCTID')})
+                        this.isScoreTableTips = await guideScoreData.data.guide_score_table_state === 0&&isScoreTable === 'true'
+                        if(this.isScoreTableTips&&!isAskTips&&!this.isQaTips) this.scoreTips()
+                    }
+                }
+                let f2 = () => {
+                    if(!this.isQaTips&&!this.isNoteState&&!this.isScoreTableTips){
+                        this.setScoreShow(false)
+                        this.setInit()
+                    }
+                }
+                await f1()
+                await f2()
+            },
+            changeScrollPostion(id, name){
+                if(document.getElementById(name + id)){
+                    const TOP = document.getElementById(name + id).offsetTop
+                    document.getElementById('catalog-main').scrollTop = TOP - 200
+                    this.scorllTabHeight = TOP - 200
+                }
+            },
+            seeAnalysisItem(analy){
+               this.showAnaly = true
+               this.analyContent = analy
+            }
+        },
+        beforeDestroy() {
+            if(this.logTime) clearInterval(this.logTime)
+        },
+        created() {
+            this.qaShow = false
+            this.tabtype = 1
+            const LLLEN = parseInt('<%=LLLEN%>')
+            if(LLLEN){
+                let isScoreTable = '<%=isScoreTable%>'
+                const productInfo = '<%=product_info%>'.split(',')
+                this.isActivBgWhite = productInfo[8] === 'white'
+                const qaState = +productInfo[7]
+                if(qaState&&this.tabList.length==2) this.tabList.splice(1,0, {id: 2, name: '问答'})
+                if(qaState&&this.tabScoreList.length==2) this.tabScoreList.splice(1,0, {id: 2, name: '问答'})
+                this.getGuideState(isScoreTable, qaState)
+            }else this.$Message.info('课程不存在，请返回学习中心 ！');
+        }
+    })
+    let setScrollHeight = () => {
+        const SCROLL_TOP = document.getElementById('catalog-main').scrollTop
+        sessionStorage.setItem('VIDEOSCROLLTOP',Number.parseInt(SCROLL_TOP))
+    }
+    window.onload = () => {
+        if(sessionStorage.getItem('VIDEOSCROLLTOP')){
+            document.getElementById('catalog-main').scrollTop = +(sessionStorage.getItem('VIDEOSCROLLTOP'))
+        }
+    }
+    var video = document.getElementsByTagName("video")[0];
+    var toptitle = document.getElementById("title-top")
+    var middletitle = document.getElementById("title-middle")
+    var maindetail = document.getElementById("maindetail")
+    var tabbar = document.getElementById("tabbar")
+    var clickbtn = document.getElementById("clickbtn")
+    var title = document.getElementById("title")
+    var modalMask = document.getElementById("modal-mask")
+    var resultContainer = document.getElementById("resultContainer")
+    var resultContainer2 = document.getElementById("resultContainer2")
+    var lock = document.getElementsByClassName("lock")
+    var unsuccessList = document.getElementById("unsuccess_list")
+    var successList = document.getElementById("success_list")
+    var detailClassname = document.getElementsByClassName("detail-main-classname")
+    var showTests = document.getElementsByClassName("showTest")
+    var showcheck = document.getElementById("showcheck")
+    var ids;
+    var format = "720";
+    var res_length;
+    var arr = []
+    var arrs = []
+    var right_answer = []
+    let list = window.location.search.replace(/['?','curid=','product_id=']/g, "").replace(/&/g, ",").split(",");
+    var countdown = 60
+    var last_video = ""
+    var imglock = document.getElementsByClassName("imgunlock")
+    var qrcode = new QRCode(document.getElementById("qrcode"), {
+        width: 180, //设置宽高
+        height: 180
+    });
+    var changeicons = document.getElementsByClassName("video_titlefalse")
+    let interval1
+    for (let k = 0; k < changeicons.length; k++) {
+        if (changeicons[k].style.backgroundColor == "rgb(31, 31, 31)") {
+            if (changeicons[k].childNodes[1].className == "nosee") {
+                changeicons[k].childNodes[1].src = "/img/state1.png"
+            }
+        }
+    }
+    var interval2 = setInterval( () => {
+        checkUser(10)
+    }, 10000);
+    setInterval( () => {
+        var params = {
+            video_time: player ? player.getCurrentTime() : 0,
+            type: "pause"
+        }
+    }, 1000);
+    setTimeout( () => {
+        if (document.getElementsByClassName("lock")[0]) {
+            for (let i = 0; i < lock.length; i++) {
+                lock[i].onclick = ""
+            }
+        }
+    }, 1000);
+    setTimeout( () => {
+        var sc = document.getElementById(ids)
+        if (sc) {
+            sc.style.color = "#3daaff"
+        }
+    }, 1000);
+    function refreshPage(){
+        window.location.href = window.location.href;
+    }
+    function videoEnded(){
+        axios.post(apiurl + "/v2/video/sectionComplete", {
+            curriculum_id: parseInt(window.location.search.replace(/['?','curid=','product_id=']/g, "").replace(/&/g, ",").split(",")[0]),
+            curriculum_catalog_id: +activeItemId,
+            catalog_id: null,
+            token: Cookies.get("<%= token %>")
+        }).then( (res) => {
+            if (res.data.res_code === 1)  { 
+                refreshPage() 
+            }else {
+                alert('登录失效，请重新登录！')
+                window.location.href = '/login'
+            }
+        })
+    }
+    function setVideoPlayer(pixurl, currentTime) {
+        player = new Aliplayer({
+            "id": "player-con",
+            "source": JSON.stringify({
+                "高清": 'https://vfile.9mededu.com/met_video/1280P/'+pixurl,
+                "标清": 'https://vfile.9mededu.com/met_video/720P/'+pixurl,
+                "极速": 'https://vfile.9mededu.com/met_video/480P/'+pixurl,
+            }),
+            // "controlBarVisibility": "always",
+            "width": "100%",
+            "height": "100%",
+            "autoplay": true,
+            "isLive": false,
+            "rePlay": false,
+            "playsinline": true,
+            "preload": true,
+            "controlBarVisibility": "hover",
+            "useH5Prism": true,
+            "skinLayout": [
+                { "name": "H5Loading", "align": "cc" },
+                { "name": "errorDisplay", "align": "tlabs", "x": 0, "y": 0 },
+                { "name": "infoDisplay" },
+                // {
+                //     "name": "tooltip",
+                //     "align": "blabs",
+                //     "x": 0,
+                //     "y": 56
+                // },
+                {
+                    "name": "thumbnail"
+                },
+                {
+                    "name": "controlBar",
+                    "align": "blabs",
+                    "x": 0,
+                    "y": 0,
+                    "children": [
+                        {
+                            "name": "progress",
+                            "align": "blabs",
+                            "x": 0,
+                            "y": 44
+                        },
+                        {
+                            "name": "playButton",
+                            "align": "tl",
+                            "x": 15,
+                            "y": 12
+                        },
+                        {
+                            "name": "timeDisplay",
+                            "align": "tl",
+                            "x": 10,
+                            "y": 7
+                        },
+                        {
+                            "name": "fullScreenButton",
+                            "align": "tr",
+                            "x": 10,
+                            "y": 12
+                        },
+                        // {
+                        //     "name": "setting",
+                        //     "align": "tr",
+                        //     "x": 15,
+                        //     "y": 12
+                        // },
+                        {
+                            "name": "volume",
+                            "align": "tr",
+                            "x": 5,
+                            "y": 10
+                        }
+                    ]
+                }
+            ],
+            "components": [{
+                name: 'QualityComponent',
+                type: AliPlayerComponent.QualityComponent
+            }]
+        }, function (player) {
+            console.log(currentTime,'currentTime');
+            player.seek(currentTime)
+            player.play()
+            player.on('sourceloaded', function (params) {
+                var paramData = params.paramData
+                var desc = paramData.desc
+                var definition = paramData.definition
+                player.getComponent('QualityComponent').setCurrentQuality(desc, definition)
+            })
+            player.on('ended', function () {
+                videoEnded()
+            })
+        });
+    }
+    function getvideourl(a, f, next_catalog_id, position, da, change_curid) {
+        if(da){
+            app.changeScrollPostion(a, '')
+            app.activeVideoItem = {id: a, type: f}
+            activeItemId = a
+            app.nextCataLogId = next_catalog_id
+            let arr = da.video_url.split('/')
+            let pixurl = arr[arr.length - 1]
+            let currentTime = position==(parseInt(da.duration)) ? 0 : position
+            if(player) player.dispose()
+            setVideoPlayer(pixurl, currentTime)
+            let videoid = document.getElementById(a)
+            if (videoid.className == "false title0") {
+                videoid.className += " title1"
+            }
+            app.recordChange(a, next_catalog_id)
+            app.isActiveVideo = true
+            // if(app.isShowPos){
+            //     if(position == 0) app.recordChange(a, next_catalog_id)
+            //     app.isShowPos = false
+            // }else app.recordChange(a, next_catalog_id)
+        }
+        // app.durationChange(a)
+    }
+    function jumpindex() {
+        window.location.href = "/"
+    }
+    function handleclose() {
+        if (tabbar.style.width == "0px") {
+            tabbar.style.width = "330px"
+            clickbtn.style.display = 'none'
+        } else {
+            tabbar.style.width = "0px";
+            clickbtn.style.display = 'flex'
+        }
+    }
+    function hanleclose(i,dom) {
+        // console.log(dom);
+        var classname = dom.parentNode.childNodes[2]
+        var changearrow = dom.childNodes[2]
+        if (classname.style.maxHeight == "1080px") {
+            classname.style.maxHeight = "0px"
+            classname.style.display = 'none'
+            changearrow.src = "/img/arrow.png"
+        } else {
+            classname.style.maxHeight = "1080px"
+            classname.style.display = 'block'
+            changearrow.src = "/img/arrow2.png"
+        }
+    }
+    function next(a) {
+        if (a < res_length.length - 1) {
+            countdown = 60
+            pp = pp + 1
+            var showTest = document.getElementsByClassName("showTest")
+            showTest[a].style.display = "none";
+            showTest[a + 1].style.display = "block";
+        }
+    }
+    function last(a) {
+        if (a > 0) {
+            countdown = 60
+            pp = pp - 1
+            var showTest = document.getElementsByClassName("showTest")
+            showTest[a].style.display = "none";
+            showTest[a - 1].style.display = "block";
+        }
+    }
+    function upAnswer() {
+        var opitions = document.getElementsByClassName('subject-inputs')
+        var arr = []
+        var ass = []
+        let detailIds = [], scoreData = [], resIndex = []
+        for (let i = 0; i < opitions.length; i++) {
+            if (opitions[i].parentNode.style.display != "none") {
+                if (opitions[i].checked) {
+                    arr.push(i)
+                    detailIds.push(+opitions[i].id)
+                    scoreData.push(+opitions[i].getAttribute('score'))
+                    resIndex.push(+opitions[i].getAttribute('sindex'))
+                }
+                if (opitions[i].className == 'testtrue subject-inputs') {
+                    ass.push(i)
+                }
+            }
+        }
+       // 测验 案例 统一处理
+        let detail_list = [], detail_list2 = [], detailIds2 = [], anwserD1 = []
+        if(arr.length>0) {
+            arr.map((it, l) => {
+                detail_list2.push({answer: it == ass[l] ? 1 : 0, index: resIndex[l], video_test_detail_id: detailIds[l], score_count: scoreData[l] || 0})
+            })
+        }
+        detail_list2.map((t, i) => {
+            if(detailIds2.includes(t.video_test_detail_id)){
+                anwserD1.map(it => {
+                    if(it.video_test_detail_id == t.video_test_detail_id){
+                        it.indexArr = [...it.indexArr, t.index]
+                    }
+                })
+            }else { 
+                anwserD1.push({indexArr: [t.index], video_test_detail_id: t.video_test_detail_id, score_count: t.score_count})
+                detailIds2.push(t.video_test_detail_id)
+            }
+        })
+        app.resLength.forEach((t, i) => {
+            anwserD1.map((it, m) => {
+                if(t.video_test_detail_id == it.video_test_detail_id){
+                    it.answer = t.result === JSON.stringify(it.indexArr) ? 1 : 0
+                }
+            })
+        })
+        let da = {
+            product_id: +getCookies('PRODUCTID'),
+            curriculum_id: parseInt(window.location.search.replace(/['?','curid=','product_id=']/g, "").replace(/&/g, ",").split(",")[0]),
+            video_test_id: app.resLength[0].id,
+            detail_list: anwserD1,
+        }
+        PostData('video/video/addTestHistory', da).then(r => {
+            if(r.res_code == 1){
+                const {pass_mode, is_pass, right_count, student_score_count, is_refresh} = r.data
+                const achievement = pass_mode ? student_score_count + '分' : '答对' + right_count + '题'
+                app.showTestView = false
+                app.isTestRefrch = is_refresh
+                if(is_refresh) app.isShowClose = false
+                if(is_pass){
+                    if(app.isTest) successList.innerText = '您的成绩为：' + achievement
+                    resultContainer.style.display = "none";
+                    resultContainer2.style.display = "block";
+                    successFn()
+                }else{
+                    resultContainer.style.display = "block";
+                    resultContainer2.style.display = "none";
+                    if(app.isTest) unsuccessList.innerText = '您的成绩为：' + achievement
+                }
+            }
+        })
+        let successFn = () => {
+            axios.post(apiurl + "/v2/video/sectionComplete", {
+                curriculum_id: parseInt(window.location.search.replace(/['?','curid=','product_id=']/g, "").replace(/&/g, ",").split(",")[0]),
+                curriculum_catalog_id: +activeItemId,
+                catalog_id: null,
+                token: Cookies.get("<%= token %>")
+            }).then( (res) => {
+                sessionStorage.setItem('$ACTIVETESTRES', res.data.res_code)
+            })
+        }
+    }
+    function hadleout() {
+        var popup = document.getElementsByClassName("popup")[0]
+        popup.style.display = "block"
+    };
+    function handlehide() {
+        var popup = document.getElementsByClassName("popup")[0]
+        popup.style.display = "none"
+    };
+    function islogin() {
+        var headerimg = document.getElementById("headerimg")
+        var isheader = document.getElementsByClassName("header-right")[0]
+        var headeroutimg = document.getElementsByClassName("header-img")[0]
+        if(headeroutimg){
+            if (Cookies.get("<%= token %>")) {
+                if (isheader) {
+                    isheader.style.display = 'none'
+                    headeroutimg.style.display = 'block'
+                } else {
+                    headeroutimg.style.display = 'block'
+                }
+                var add = Cookies.get("head_img_url")
+                if (add) {
+                    headerimg.src = decodeURIComponent(add);
+                }
+            } else {
+                isheader.style.display = 'block'
+                headeroutimg.style.display = 'none'
+            }
+        }
+    }
+    function handlelogout() {
+        axios.post("/logout").then(function (res) {
+            window.location.href = '/';
+            delCookies()
+        });
+    }
+    function islog() {
+        var headerimg = document.getElementById("headerimg")
+        var isheader = document.getElementsByClassName("header-right")[0]
+        var headeroutimg = document.getElementsByClassName("header-img")[0]
+        if(headeroutimg){
+        if (Cookies.get("<%= token %>")) {
+            if (isheader) {
+                isheader.style.display = 'none'
+                headeroutimg.style.display = 'block'
+            } else {
+                headeroutimg.style.display = 'block'
+            }
+            var add = Cookies.get("head_img_url")
+            if (add) {
+                headerimg.src = decodeURIComponent(add);
+            }
+        } else {
+            isheader.style.display = 'block'
+            headeroutimg.style.display = 'none'
+        }
+        }
+    }
+    function handleBlue(blues) {
+        if (blues.style.color == "rgb(61, 170, 255)") {
+            blues.style.color = "rgb(20, 17, 17)"
+        } else {
+            blues.style.color = "rgb(61, 170, 255)"
+        }
+    }
+    function handleSingleBlue(single) {
+        let singleblue = single.parentNode.parentNode.childNodes
+        for (let i = 0; i < singleblue.length; i++) {
+            if (singleblue[i].id) {
+                singleblue[i].style.color = "none"
+                singleblue[i].childNodes[2].style.color = "rgb(20, 17, 17)"
+            }
+        }
+        single.style.color = "rgb(61, 170, 255)"
+    }
+    function reQuestions2(){
+        refreshPage()
+        // let defaultUrl = window.location.href
+        // window.location.href = defaultUrl.includes('from=video_page') ? defaultUrl : defaultUrl + "&from=video_page"
+    }
+    function reQuestions() {
+        const active = +sessionStorage.getItem('$ACTIVETESTRES')
+        if(active == 1) refreshPage()
+    }
+    function handleClose() {
+        document.getElementById("nobuys").style.display = "none"
+        if(player) player.play()
+    }
+    function handleCloses() {
+        document.getElementById("trainscores").style.display = "none"
+    }
+    function closeLast() {
+        document.getElementsByClassName("isfinish")[0].style.display = "none"
+    }
+    function reloadWind() {
+        window.location.reload()
+    }
+    function goHomeWork(name) {
+        window.location.href = '/index#/my-starts/course?belong=online&onlinename='+name
+    }
+    function closeEchart() {
+        document.getElementById("echarts").style.display = "none"
+    }
+    function goNextClass(classid) {
+        window.location.href = "/course-detail?curid=" + classid + "&product_id=" + getCookies('PRODUCTID')
+    }
+    function userCk(res){
+        showcheck.style.display = "block",
+        window.clearInterval(interval2)
+        axios.post(apiurl + '/user/getVerifyToken', {
+            token: Cookies.get("<%= token %>"),
+            realname: res.data.data.userinfo.realname,
+            id_card_num: res.data.data.userinfo.id_card_number
+        }).then( (res2) => {
+            if (res2.data.res_code == 1) {
+                var defaultids = Cookies.get("user_id")
+                let checkurl = encodeURIComponent(payurl +'/myRetest?id='+ defaultids +'')
+                qrcode.makeCode(res2.data.data.cloudauthPageUrl + '&successRedirect=' + checkurl);
+                modalMask.style.display = "none"
+                if(player) {
+                    player.pause()
+                    player.dispose()
+                }
+                interval1 = setInterval( () => {
+                    axios.post(apiurl + '/user/getVerifyResult', {
+                        token: Cookies.get("<%= token %>"),
+                    }).then( (res3) => {
+                        if (res3.data.res_code == 1) {
+                            window.clearInterval(interval1)
+                            window.location.reload()
+                        } else if (res3.data.res_code == -112) {
+                            window.clearInterval(interval1)
+                        }else console.log(res3.data.msg);
+                    })
+                }, 2000);
+            } else {
+                console.log(res2.data.msg);
+            }
+        })
+    }
+    function checkUser(num) {
+        axios.post(apiurl + "/video/video/catalog_duration_change", {
+            token: Cookies.get("<%= token %>"),
+            curriculum_catalog_id: +activeItemId,
+            curriculum_id: parseInt(window.location.search.replace(/['?','curid=','product_id=']/g, "").replace(/&/g, ",").split(",")[0]),
+            position: player ? player.getCurrentTime() : 0,
+            duration: num,
+            organization_id: +localStorage.getItem('MechanismIds')
+        }).then( (res) => {
+            if (res.data.res_code == 1) {
+                if (res.data.data.face_state == 1&&res.data.data.need_certify == 1&&res.data.data.is_open_auth === 1) {
+                    userCk(res)
+                } else {
+                    console.log(res.data.msg);
+                }
+            } else {
+                console.log(res.data.msg);
+            }
+        })
+    }
+    function hideInterval() {
+        showcheck.style.display = "none"
+        window.clearInterval(interval1)
+    }
+    function goback() {
+        sessionStorage.removeItem('VIDEOSCROLLTOP')
+        sessionStorage.removeItem('ISVIDEOSHOWSCORE')
+        window.location.href = "/index#/my-starts/course"
+    }
+    function gobackover(dom) {
+        dom.childNodes[0].src = "/img/videobackblue.png"
+        dom.childNodes[2].style.color = "#239eff"
+    }
+    function gobackout(dom) {
+        dom.childNodes[0].src = "/img/videoback.png"
+        dom.childNodes[2].style.color = "#999999"
+    }
+</script>
+<style>
+    .prism-player .prism-volume{
+        margin-top: 12px !important;
+    }
+    .prism-player .prism-volume .volume-icon{
+        width: 22px !important;
+        height: 22px !important;
+        background: url('/img/volume.png') !important;
+        background-size: contain !important;
+    }
+    .live-active-text{
+        background-color: red;
+        color: #fff;
+        margin-left: 5px;
+        white-space: nowrap;
+        font-size: 13px;
+        padding: 2px;
+    }
+    .link-items{
+        display: flex;
+    }
+    .link-coumn{
+        flex-direction: column;
+    }
+    .text-italic{
+        font-style: italic;
+        text-decoration: underline
+    }
+    .modal-link-title{
+        font-size: 16px;
+        color: #3DAAFF;
+        margin-top: 10px;
+        text-align: center;
+    }
+    .link-view{
+        padding: 10px;
+        justify-content: center;
+    }
+    .link-close{
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        width: 16px;
+        height: 16px;
+    }
+    .unlock-close{
+        width: 16px;
+        height: 16px;
+    }
+    .unliock-view{
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+    }
+    .link-foot{
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+    }
+    .link-foot-btn{
+        width: 80px;
+        font-size:  14px;
+    }
+    .ivu-modal-confirm-footer > .ivu-btn-text{
+        position: absolute;
+        right: 10px;
+    }
+    .ivu-modal-confirm-footer > .ivu-btn-primary{
+        margin-left: 200px;
+    }
+    .test_titletrue, .test_titlefalse, .test_titletrue-white-true, .test_titlefalse-white-true, .test_titletrue-white-false, .test_titlefalse-white-false {
+        background: url('/img/test.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+    }
+    .case_titletrue, .case_titlefalse, .case_titletrue-white-true, .case_titlefalse-white-true, .case_titletrue-white-false, .case_titlefalse-white-false {
+        background: url('/img/catalog/case.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+    }
+    .datas_titletrue, .datas_titlefalse, .datas_titletrue-white-true, .datas_titlefalse-white-true, .datas_titletrue-white-false, .datas_titlefalse-white-false{
+        background: url('/img/catalog/data.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+    }
+    .link_titletrue, .link_titlefalse, .link_titletrue-white-true, .link_titlefalse-white-true, .link_titletrue-white-false, .link_titlefalse-white-false{
+        background: url('/img/linktrue.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+        display: flex;
+        padding-left: 20px;
+    }
+    .test_titletrue-white-true, .video_titletrue-white-true, 
+    .datas_titletrue-white-true, .case_titletrue-white-true, 
+    .link_titletrue-white-true{
+        color: #333;
+        opacity: 0.5;
+    }
+    .test_titletrue-white-false, .video_titletrue-white-false, 
+    .datas_titletrue-white-false, .case_titletrue-white-false, 
+    .link_titletrue-white-false{
+        color: #fff;
+        opacity: 0.5;
+    }
+    .video_titletrue-white-true, .video_titletrue-white-false, .video_titletrue {
+        background: url('/img/video_fill.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+    }
+    .video_titlefalse-white-true, .video_titlefalse-white-false, .video_titlefalse {
+        background: url('/img/video_fill.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+        display: flex;
+        padding-left: 20px;
+    }
+    .video_titlefalse-white-true p, .link_titlefalse-white-true p, .video_titlefalse-white-false p, .link_titlefalse-white-false p {
+        padding: 10px 0;
+        font-family: Microsoft Yahei;
+        font-size: 14px;
+        letter-spacing: 0;
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        -o-text-overflow: ellipsis;
+        text-overflow: ellipsis;
+    }
+    .video_titlefalse-white-true img, .link_titlefalse-white-true img, .video_titlefalse-white-false img, .link_titlefalse-white-false img{
+        width: 16px;
+        height: 16px;
+        margin-top: 11px;
+        margin-right: 5px;
+    }
+    .limit-img{
+        width: 20px !important;
+        height: 20px !important;
+        min-width: 20px!important;
+        padding-top: 0 !important;
+        cursor: not-allowed;
+    }
+    .unlock-time-text{
+        width: 100%;
+        padding-left: 50px;
+        font-size: 12px;
+        color: red;
+        margin-bottom: 5px;
+        cursor: pointer;
+    }
+    .unlock-time-text-white{
+        width: 100%;
+        margin-left: 50px;
+        font-size: 12px;
+        color: red;
+        cursor: pointer;
+        margin-bottom: 5px;
+    }
+    .introduction-Tips{
+        position: fixed;
+        top: 80px;
+        left: 40px;
+        z-index: 112;
+        color: #fff;
+        padding: 3px 12px;
+        font-size: 28px;
+        font-family: PingFangSC-Medium;
+        text-decoration: underline;
+        background-color: #585858
+    }
+    .video-view-item{
+        background: url('/img/video-active.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+        display: flex;
+        padding-left: 20px;
+    }
+    .test-view-item{
+        background: url('/img/catalog/test-active.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+    }
+    .case-view-item{
+        background: url('/img/catalog/case-active.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+    }
+    .live-view-item{
+        background: url('/img/catalog/live-active.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+        display: flex;
+        padding-left: 20px;
+    }
+    .data-view-item{
+        background: url('/img/catalog/data-active.png') no-repeat;
+        background-size: 16px;
+        background-position-x: 95%;
+        background-position-y: 10px;
+    }
+</style>
+</html>

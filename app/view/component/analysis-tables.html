@@ -1,0 +1,105 @@
+<div :class="showAnalysis === 1 ? 'score-tables-show-any' : showAnalysis === -1 ? 'score-tables-hide-any' : ''" class="score-tables-any">
+    <div style="display: flex;width: 100%;height: 100%;">
+         <div @click="closeAnalysis" class="sc-left-close">
+            <img class="tabbar-hidden-img" src="/img/close-tab.png" alt="">
+         </div>
+         <div class="sc-content-any">
+             <div class="score-main-any">
+                 <div v-if="scInfo" class="sc-tit">{{scInfo.title}}</div>
+                 <div class="sc-table-any">
+                     <div style="display: flex">
+                         <div style="width: 143px" class="sc-item">项目</div>
+                         <div style="width: 300px" class="sc-item">内容</div>
+                         <div style="width: 60px" class="sc-item">满分</div>
+                         <div style="width: 60px" class="sc-item">得分</div>
+                         <div style="width: 60px" class="sc-item">答案</div>
+                         <div style="width: 60px" class="sc-item">解析</div>
+                     </div>
+                     <div v-for="(t,i) in scList" :key="i">
+                         <div style="background: #F0F0F7;" class="sc-title-any">{{t.title}}</div>
+                         <div style="display: flex" v-for="(it,j) in t.content_children" :key="j + 1000">
+                             <div style="width: 443px" class="sc-item2">{{it.content}}</div>
+                             <div class="sc-item sc-center-60">{{it.full_score}}</div>
+                             <div class="sc-item sc-center-60" v-html="setErrors(it)"></div>
+                             <div class="sc-item sc-center-60">{{it.answer_score}}</div>
+                             <div class="sc-item sc-center-60">
+                                <span class="see-analys" @click="seeAnalysisItem(it.analysis)" v-if="it.analysis">查看</span>
+                                <span v-else>/</span>
+                             </div>
+                         </div>
+                         <div style="display: flex" v-for="(it,j) in t.children" :key="j + 10000">
+                             <div style="display: flex" v-if="it.children.length>0">
+                                 <div style="width: 72px" class="sc-item sc-text-center">{{it.title}}</div>
+                                 <div>
+                                     <div style="display: flex;" v-for="(item, k) in it.content_children" :key="k + 3000">
+                                         <div style="width: 372px" class="sc-item2">{{item.content}}</div>
+                                         <div class="sc-item sc-center-60">{{item.full_score}}</div>
+                                         <div class="sc-item sc-center-60" v-html="setErrors(item)"></div>
+                                         <div class="sc-item sc-center-60">{{item.answer_score}}</div>
+                                         <div class="sc-item sc-center-60">
+                                            <span class="see-analys" @click="seeAnalysisItem(item.analysis)" v-if="item.analysis">查看</span>
+                                            <span v-else>/</span>
+                                         </div>
+                                     </div>
+                                     <div style="display: flex" v-for="(itc, m) in it.children" :key="m + 30000">
+                                         <div style="width: 71px" class="sc-item sc-text-center">{{itc.title}}</div>
+                                         <div>
+                                             <div style="display: flex" v-for="(itx, k) in itc.content_children" :key="k + 5000">
+                                                 <div style="width: 302px" class="sc-item2">{{itx.content}}</div>
+                                                 <div class="sc-item sc-center-60">{{itx.full_score}}</div>
+                                                 <div class="sc-item sc-center-60" v-html="setErrors(itx)"></div>
+                                                 <div class="sc-item sc-center-60">{{itx.answer_score}}</div>
+                                                 <div class="sc-item sc-center-60">
+                                                    <span class="see-analys" @click="seeAnalysisItem(itx.analysis)" v-if="itx.analysis">查看</span>
+                                                    <span v-else>/</span>
+                                                 </div>
+                                             </div>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+                             <div v-else style="display: flex">
+                                 <div style="width: 143px" class="sc-item sc-text-center">{{it.title}}</div>
+                                 <div style="display: flex; flex-direction: column;">
+                                 <div style="display: flex;" v-for="(item, k) in it.content_children" :key="k + 60000">
+                                     <div style="width: 300px" class="sc-item2">{{item.content}}</div>
+                                     <div class="sc-item sc-center-60">{{item.full_score}}</div>
+                                     <div class="sc-item sc-center-60" v-html="setErrors(item)"></div>
+                                     <div class="sc-item sc-center-60">{{item.answer_score}}</div>
+                                     <div class="sc-item sc-center-60">
+                                        <span class="see-analys" @click="seeAnalysisItem(item.analysis)" v-if="item.analysis">查看</span>
+                                        <span v-else>/</span>
+                                     </div>
+                                 </div>
+                             </div>
+                             </div>
+                         </div>
+                     </div>
+                     <div v-if="scInfo" style="display: flex">
+                         <div style="width: 443px" class="sc-item">合计</div>
+                         <div style="width: 60px" class="sc-item">{{scInfo.full_score_num}}</div>
+                         <div style="width: 60px" class="sc-item">{{scoreResultData}}</div>
+                         <div class="sc-item sc-center-60">{{scInfo.answer_score_num}}</div>
+                         <div class="sc-item sc-center-60">/</div>
+                     </div>
+                 </div>
+             </div>
+             <div class="score-foot-any">
+                <div style="flex: 1">
+                    <div v-if="scInfo">总计：{{scInfo.question_count}}题，
+                        通过标准：
+                        <span v-if="scInfo.pass_mode == 1 || scInfo.pass_mode == 2 ">标准分±{{scInfo.float_score_num}}之内</span>
+                        <span v-if="scInfo.pass_mode == 2">、</span>
+                        <span v-if="scInfo.pass_mode === 0 || scInfo.pass_mode == 2 ">{{scInfo.pass_count}}题</span>
+                    </div>
+                    <div style="color:red;margin-top:5px;">注：红色字体表示试卷内该试题作答错误</div></div>
+                <div style="flex: 1;display: flex;">
+                    <Button class="score-foot-btn-any" @click="answerAgin" type="primary">重新答题</Button>
+                    <Button style="margin-left: 60px;" onclick="reQuestions2()" class="score-foot-btn-any" type="primary">继续学习</Button>
+                </div>
+             </div>
+         </div>
+    </div>
+ </div>
+ 
+ 

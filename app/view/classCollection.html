@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<% include ./component/component_meta.html %>
+	<% include ./component/component_js.html %>
+	<% include ./component/component_css.html %>
+	<title>合集介绍</title>
+	<link rel="stylesheet" type="text/css" href="/css/onlineClassCourse.css" />
+	<link rel="stylesheet" href="/css/swiper.main.css">
+	<script src="/static/js/swipermain.js"></script>
+	<script src="/static/js/qrcode.js"></script>
+</head>
+<body onload="isIe()">
+	<% include ./component/header.html %>
+	<% include ./component/ie-tips.html %>
+	<% include ./component/login_window.html %>
+	<div class="dscj-course-detail">
+		<div class="dscj-course-detail-header">
+			<div class="detail-wrap view-md">
+				<div class="detail-header-right">
+						<div class="breadcast"><a href="/classRoom" class="router-link-active-first" style="color: #acacac">培训课程</a>
+							&gt;
+							<a href="" id="bread" class="router-link-active" style="color: #acacac"><%= res.data.collection_detail.title%></a>
+					</div>
+					<p class="title" id="producttitle"><%= res.data.collection_detail.title%></p>
+					<p class="content" id="description"><%= res.data.collection_detail.short_description%></p>
+					<div style="display: flex;align-items: flex-end;">
+						<%if(doText != 'hc'&&doText != 'alliancebrh'){%>
+							<button onclick="jumpKF()" class="blueblock">在线咨询</button>
+						<%}%>
+						<%if (res.data.collection_detail.bought == true) {%>
+							<button style="background:#dddddd;cursor:no-drop;color: #8a8a8a;margin-left: 11px;">已报名</button>
+						<%}else{%>
+							<button style="margin-left: 11px;" onclick="handleGo()">立即报名</button>
+							<%if(doText != 'hc'&&doText != 'alliancebrh'){%>
+								<!-- <a href="/aboutUs?actives=4" class="dscj-course-info">报名操作说明</a> -->
+							<%}%>
+						<%}%>
+					</div>
+				</div>
+				<div class="detail-header-left">
+					<img id="productimg" src="<%=res.data.collection_detail.img_url %>" alt="">
+				</div>
+			</div>
+        </div>
+        <div class="collection">
+			<p class="collection_title">包含<%= res.data.products.length %>个课程</p>
+			<% for (let i = 0; i < res.data.products.length; i++) { %>
+				<div class="collection_main">
+					<% if(res.data.products[i].video_img){ %>
+						<img src="<%=res.data.products[i].video_img %>" alt="">
+					<% }else{ %>
+						<img src="<%=res.data.products[i].default[0] %>" alt="">
+					<%}%>
+					<div class="collection_main_right">
+						<p class="collection_main_right_title"><%=res.data.products[i].title %></p>
+						<p class="collection_main_right_desc"><%= res.data.products[i].short_description %></p>
+						<button onclick="goCollection(<%= res.data.products[i].id %>)">查看详情</button>
+					</div>
+				</div>
+			<%}%>
+        </div>
+	</div>
+	<%if(doText == 'hc' || doText == 'alliancebrh'){%>
+		<% include ./component/footHc.html %>
+	<% }else{ %>
+		<% include ./component/footer.html %>
+	<%}%>
+</body>
+<script >
+	function handleGo(){
+		if(Cookies.get("<%= token %>")){
+			window.location.href = "/payment?collection_id=<%=res.data.collection_detail.collection_id%>"
+		}else window.location.href = "/login"
+	}
+	function jumpKF() {
+		window.open('https://cschat-ccs.aliyun.com/index.htm?tntInstId=_1EpihUm&scene=SCE00004251')
+	}
+	function goCollection(a) {
+		window.location.href = "/onlineclass?product_id=" + a + "&collection_id=<%=res.data.collection_detail.collection_id%>"
+	}
+	getswiper();
+	breadTitle("bread",'<%= res.data.collection_detail.title%>')
+</script>
+<% include ./component/islog.html %>
+<style>
+</style>
+</html>

@@ -1,0 +1,21 @@
+<%if (swiper.data != '') { %>
+    <div class="swiper3" style="height:390px;overflow: hidden;cursor: pointer;box-shadow: 3px 3px 5px rgba(0,0,0,.05), -3px 0 5px rgba(0,0,0,.05);">
+        <div class="swiper-wrapper">
+                <% if(swiper.data&&swiper.data.length < 6 ){ %>
+                    <% for (let i = 0; i < swiper.data.length; i++) { %>
+                        <div class="swiper-slide" style="background: url(<%=swiper.data[i].background_img_url%>) no-repeat;background-size: 100% 390px;height: 390px;" onclick="jumpweb('<%=swiper.data[i].target%>','<%=swiper.data[i].related_id%>','<%=swiper.data[i].default_redirect_url%>','<%=swiper.data[i].redirect_url%>')">
+                            <img class="firstswip" style="width: 1200px;height: 100%;" src="<%=swiper.data[i].img_url%>" alt="">
+                        </div>
+                    <% } %>
+                <%  }else{ %>
+                    <% for (let p = 0; p < 6; p++) { %>
+                        <div class="swiper-slide" style="background: url(<%=swiper.data[p].background_img_url%>) no-repeat;background-size: 100% 390px;height: 390px;" onclick="jumpweb('<%=swiper.data[p].target%>','<%=swiper.data[p].related_id%>','<%=swiper.data[p].default_redirect_url%>','<%=swiper.data[p].redirect_url%>')">
+                            <img class="firstswip" style="width: 1200px;height: 100%;" src="<%=swiper.data[p].img_url%>" alt="">
+                        </div>
+                    <% } %>
+                <%  } %>
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
+<% } %>
+

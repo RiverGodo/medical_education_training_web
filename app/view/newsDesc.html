@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>最新动态</title>
+    <link rel="stylesheet" href="/css/newsDesc.css">
+</head>
+<% include ./component/islog.html %>
+<body onload="isIe()">
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div>
+        <div class="news-container">
+                <div class="news-html" id="news<%=res.data[0].id%>">
+                    <div class="title-time">
+                        <h2 id="title">
+                            <%= res.data[0].title %>
+                        </h2>
+                        <span class="top-right">发布时间：
+                            <span id="time">
+                            <%= res.data[0].update_time %>
+                            </span>
+                            <!-- <span class="top-people"><%= res.data[0].user_name %></span> -->
+                        </span>
+                    </div>
+                    <div class="news-guide">
+                        <p>
+                            <%= res.data[0].description %>
+                        </p>
+                    </div>
+                    <div id="news-html">
+                        <%- res.data[0].content %>
+                    </div>
+                </div>
+        </div>
+    </div>
+</body>
+<script>
+    islog();
+</script>
+<style>
+div{
+    font-family: Microsoft YaHei !important;
+}
+p{
+    font-family: Microsoft YaHei !important;
+}
+span{
+    font-family: Microsoft YaHei !important;
+}
+</style>
+</html>

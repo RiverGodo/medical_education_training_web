@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>课程详情</title>
+    <link rel="stylesheet" type="text/css" href="/css/onlineClassCourse.css" />
+    <script src="/static/js/qrcode.js"></script>
+</head>
+<body onload="isIe()">
+    <div class="nobuy" style="display:none">
+        <div class="nobuy-main">
+            <div class="nobuy-title">
+                <span>提&nbsp;示</span>
+                <div><p onclick="handleClose()">X</p></div>
+            </div>
+            <div class="nobuy-body">
+                <span>本课程需付费购买后才可进行观看!</span>
+                <button onclick="gotoBuy()">立即购买</button>
+            </div>
+        </div>
+    </div>
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div class="dscj-course-detail">
+        <div class="dscj-course-detail-header" style="background-color:#ffffff">
+            <div class="breadcast" style="padding-bottom: 15px;">
+                <a href="/classRoom" class="router-link-active" style="color: #acacac">培训课程</a>
+                &gt;
+                <% if(collection_id){ %>
+                    <a id="bread6" href="/classCollection?collection_id=<%= collection_id%>" class="router-link-active" style="color: #acacac"><%= collection_name%></a>
+                    &gt;
+                    <a id="bread7" href="/onlineclass?product_id=<%= product_id %>&collection_id=<%= collection_id%>" class="router-link-active" style="color: #acacac"><%= product_name %></a>
+                <% }else{ %> 
+                    <a id="bread8" href="/onlineclass?product_id=<%= product_id %>" class="router-link-active" style="color: #acacac"><%= product_name %></a>
+                <% } %> 
+                &gt;
+                <a href="" id="bread" class="router-link-active" style="color: #acacac"><%= res.data.curriculum_detail[0].title%></a>
+            </div>
+            <div class="detail-wrap view-md">
+                <div class="detail-header-left" style="margin-right: 60px;margin-left: 0;width: 448px;height: 252px;">
+                    <img id="productimg" src="<%=res.data.curriculum_detail[0].img_url %>" alt="">
+                </div>
+                <div class="detail-header-right" style="width: 500px;position: relative;">
+                    <p class="title" id="producttitle" style="margin-top: 0;"><%= res.data.curriculum_detail[0].title%>
+                    </p>
+                    <p class="content" id="description"><%= res.data.curriculum_detail[0].description%></p>
+                    <p style="font-family: PingFangSC-Medium;font-size: 14px;color: #8A8A8A;letter-spacing: 0;margin-top: 20px;position: absolute;bottom: 0;left: 0;">
+                        <%if(res.data.curriculum_detail[0].department_name != null){ %>
+                            <%= res.data.curriculum_detail[0].department_name%> 
+                        <% } %>
+                        <%if(res.data.curriculum_detail[0].grade_name != null){ %>
+                            ｜ <%= res.data.curriculum_detail[0].grade_name%>
+                        <% } %>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="dscj-course-detail-body" style="background-color:#fafafa">
+            <div class="view-md">
+                <div class="detail-body-left">
+                    <div class="el-tabs">
+                        <div class="el-tabs__header">
+                            <div class="el-tabs__nav-wrap">
+                                <div class="el-tabs__nav-scroll">
+                                    <div class="el-tabs__nav">
+                                        <div class="active_title" id="kcjs" style="cursor: pointer">课程大纲</div>
+                                    </div>
+                                </div>
+                                <div class="resize-triggers">
+                                    <div class="contract-trigger"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="el-tabs__content">
+                            <div class="el-tab-pane" id="btnC" style="display:block">
+                                <div class="tab-container">
+                                    <div class="course-list">
+                                        <% for (let i = 0; i < res.data.curriculum_catalog.length; i++) { %>
+                                        <div class="course-item-wrap">
+                                            <div class="course-item"
+                                                onclick="clickhide(<%=res.data.curriculum_catalog[i].id%>)">
+                                                <span class="title">第<%=i+1%>章</span>
+                                                <span><%=res.data.curriculum_catalog[i].group_name%></span>
+                                                <div class="course-item-img"
+                                                    style="line-height:48px; position:absolute;right:20px">
+                                                    <img id="img<%=res.data.curriculum_catalog[i].id%>" src="/img/untitled236.png" alt="">
+                                                </div>
+                                            </div>
+                                            <div class="course-dec" id="<%=res.data.curriculum_catalog[i].id%>"
+                                                style="display: block;max-height: 1080px">
+                                                <% for (let j = 0; j < res.data.curriculum_catalog[i].children.length; j++) { %>
+                                                <div class="course-sub-items">
+                                                    <% if (res.data.curriculum_catalog[i].children[j].is_lock == false){ %>
+                                                        <p onclick="gotoStudy(<%=res.data.curriculum_catalog[i].children[j].curriculum_id%>,0)"
+                                                                onmouseover="overStudy(this)" onmouseout="outStudy(this)"
+                                                                style="width:100%">
+                                                                <% if(res.data.curriculum_catalog[i].children[j].test_num == 0){ %>
+                                                                <img src="/img/untitled293.png" alt="" style="vertical-align:bottom;width: 20px;height: 20px;">
+                                                                <%  } else{%>
+                                                                    <img src="/img/untitled240.png" alt="" style="vertical-align:bottom;width: 20px;height: 20px;">
+                                                                <% } %>
+                                                                <span class="sq">
+                                                                    <em class="dscj-webfont-play-sign"></em>
+                                                                    <%=i+1%>.<%=j+1%>
+                                                                </span>
+                                                                <span class="title">
+                                                                    <%=res.data.curriculum_catalog[i].children[j].group_name%>
+                                                                </span> 
+                                                                <% if(res.data.curriculum_catalog[i].children[j].test_num == 0){ %>
+                                                                    <span
+                                                                    style="float:right;margin-left: 30px;font-family: PingFangSC-Medium;font-size: 14px;color: #858585;letter-spacing: 0;">
+                                                                    <%=Math.round(res.data.curriculum_catalog[i].children[j].duration / 60) == 0 ? 1:Math.round(res.data.curriculum_catalog[i].children[j].duration / 60)%>分钟
+                                                                </span>
+                                                                <%  } else{%>
+                                                                    <span
+                                                                    style="float:right;margin-left: 30px;font-family: PingFangSC-Medium;font-size: 14px;color: #858585;letter-spacing: 0;">
+                                                                    <%=res.data.curriculum_catalog[i].children[j].test_num%>题
+                                                                </span>
+                                                                <% } %>
+                                                            </p>
+                                                    <% }else{ %>
+                                                        <p onclick="gotoStudy(<%=res.data.curriculum_catalog[i].children[j].curriculum_id%>,1)"
+                                                                onmouseover="overStudy(this)" onmouseout="outStudy(this)"
+                                                                style="width:100%">
+                                                                <% if(res.data.curriculum_catalog[i].children[j].test_num == 0){ %>
+                                                                    <img src="/img/untitled293.png" alt="" style="vertical-align:bottom;width: 20px;height: 20px;">
+                                                                <%  } else{%>
+                                                                    <img src="/img/untitled240.png" alt="" style="vertical-align:bottom;width: 20px;height: 20px;">
+                                                                <% } %>
+                                                                <span class="sq">
+                                                                    <em class="dscj-webfont-play-sign"></em>
+                                                                    <%=i+1%>.<%=j+1%>
+                                                                </span>
+                                                                <span class="title">
+                                                                    <%=res.data.curriculum_catalog[i].children[j].group_name%>
+                                                                </span> 
+                                                                <% if(res.data.curriculum_catalog[i].children[j].test_num == 0){ %>
+                                                                    <span
+                                                                    style="float:right;margin-left: 30px;font-family: PingFangSC-Medium;font-size: 14px;color: #858585;letter-spacing: 0;">
+                                                                    <%=Math.round(res.data.curriculum_catalog[i].children[j].duration / 60) == 0 ? 1:Math.round(res.data.curriculum_catalog[i].children[j].duration / 60)%>分钟
+                                                                </span>
+                                                                <%  } else{%>
+                                                                    <span
+                                                                    style="float:right;margin-left: 30px;font-family: PingFangSC-Medium;font-size: 14px;color: #858585;letter-spacing: 0;">
+                                                                    <%=res.data.curriculum_catalog[i].children[j].test_num%>题
+                                                                </span>
+                                                                <% } %>
+                                                            </p>
+                                                    <% } %>
+                                                </div>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-body-right">
+                    <div id="teacherName">
+                        <div class="avator" id="avator"><img style="width:120px;height:120px" alt=""
+                            src="<%= res.data.curriculum_detail[0].teacher_head_img  %>"></div>
+                        <p style='margin-top:10px;font-size: 22px'><%= res.data.curriculum_detail[0].teacher_name %></p>
+                    </div>
+                    <p class="txt" style="border-top: 1px solid #eeeeee;margin-top: 15px;">
+                        <%= res.data.curriculum_detail[0].teacher_description %>
+                    </p>
+                </div>
+                <span></span>
+                <span class="justify-fix"></span>
+            </div>
+        </div>
+    </div>
+    <%if(doText == 'hc' || doText == 'alliancebrh'){%>
+        <% include ./component/footHc.html %>
+    <% }else{ %>
+        <% include ./component/footer.html %>
+    <%}%>
+</body>
+<script>
+    function clickhide(b) {
+        if (document.getElementById(b).style.maxHeight == "1080px") {
+            document.getElementById(b).style.maxHeight = "0px"
+            document.getElementById("img" + b).src = "/img/untitled236 copy.png"
+        } else {
+            document.getElementById(b).style.maxHeight = "1080px"
+            document.getElementById("img" + b).src = "/img/untitled236.png"
+        }
+    }
+    function gotoStudy(id,type) {
+        <%if (res.data.curriculum_detail[0].bought) { %>
+            if (type == 0) {
+                if (Cookies.get('integrated') == "true") {
+                    // window.location.href = "/course-detail?curid=" + id + "&product_id=9"
+                }else{
+                    // alert('请先完成个人认证！')
+                }  
+            }else{
+                // alert("此章节暂未解锁！")
+            }
+        // window.open("/course-detail?curid=" + id + "&product_id=9")
+        <% }else{ %>
+            // document.getElementsByClassName("nobuy")[0].style.display = "block"
+        <% } %>
+    }
+    function overStudy(p) {
+        p.style.background = "rgba(61,170,255,0.10)"
+        p.childNodes[3].src = "/img/canwatch.png"
+    }
+    function outStudy(p) {
+        p.style.background = "#ffffff"
+        p.childNodes[3].src = "/img/untitled293.png"
+    }
+    function handleClose() {
+        document.getElementsByClassName("nobuy")[0].style.display = "none"
+    }
+    function gotoBuy() {
+        if (Cookies.get("<%= token %>")) {
+            let product_id = window.location.search.replace("?product_id=", "");
+            window.location.href = "/payment?product_id=" + product_id 
+        }else{
+            window.location.href = "/login"
+        }
+    }
+    function nolock() {
+        alert("此章节暂未解锁！")
+    }
+    <% if(collection_id){ %>
+        breadTitle("bread6",'<%= collection_name%>')
+        breadTitle("bread7",'<%= product_name %>')
+    <% }else{ %> 
+        breadTitle("bread8",'<%= product_name %>')
+    <% } %>
+    breadTitle("bread",'<%= res.data.curriculum_detail[0].title%>')
+</script>
+<% include ./component/islog.html %>
+</html>

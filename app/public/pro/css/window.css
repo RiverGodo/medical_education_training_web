@@ -1,0 +1,296 @@
+.window {
+  width: 100%;
+  height: 100%;
+  background: rgba(51, 51, 51, 0.75);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99999;
+}
+.certification-info-view{
+  margin: 40px 20px 20px 20px;
+}
+.pop-notification-modal{
+  width: 100%;
+  height: 100%;
+  background: rgba(51, 51, 51, 0.75);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pop-notification-main{
+  width: 480px;
+  background: #FFFFFF;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
+  position: relative;
+}
+.window .window_main {
+  width: 480px;
+  height: 450px;
+  background: #FFFFFF;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto;
+}
+.certification-info-main{
+  width: 480px;
+  background: #FFFFFF;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto;
+}
+.certification-info-btn{
+  margin-top: 50px;
+  display: flex;
+  justify-content: center;
+}
+.certification-info-btn .buttons, .pop-notification-btn .buttons{
+  height: 36px;
+  width: 200px;
+  margin-top: 15px;
+  background-color: #3DAAFF;
+  color: #fff;
+  border: 0;
+  font-size: 15px;
+  font-weight: 400;
+}
+.pop-notification-btn{
+  margin: 20px 0;
+  display: flex;
+  justify-content: center;
+}
+.window .window_close, .certification-info-main .window_close, .pop-notification-main .window_close {
+  width: 15.7px;
+  height: 15.7px;
+  position: absolute;
+  right: 14.2px;
+  top: 14.1px;
+  cursor: pointer;
+}
+.window .window_middle {
+  margin-left: 80px;
+  margin-right: 80px;
+  margin-top: 50px;
+}
+.window .window_middle .window_tab {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+.window .window_middle .window_tab .tab_login {
+  width: 160px;
+  text-align: center;
+  border-bottom: 2px solid #239EFF;
+}
+.window .window_middle .window_tab .tab_login p {
+  color: #333333;
+}
+.window .window_middle .window_tab .tab_register {
+  width: 160px;
+  text-align: center;
+  border-bottom: 1px solid #dddddd;
+}
+.window .window_middle .window_tab .tab_register p {
+  color: #B4B4B4;
+}
+.window .window_middle .window_tab p {
+  padding-bottom: 11px;
+  font-family: PingFangSC-Medium;
+  font-size: 18px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.window .window_middle .window_find {
+  border-bottom: 1px solid #DDDDDD;
+  text-align: center;
+  margin-bottom: 30px;
+}
+.window .window_middle .window_find p {
+  font-family: PingFangSC-Medium;
+  font-size: 18px;
+  color: #333333;
+  letter-spacing: 1px;
+  padding-bottom: 12px;
+}
+.window .window_middle .window_input input {
+  border: none;
+  height: 100%;
+  width: 100%;
+  font-family: PingFangSC-Regular;
+  font-size: 14px;
+  color: #333333;
+  letter-spacing: 1px;
+  text-align: left;
+  outline: none;
+  background: #ffffff;
+}
+.window .window_middle .window_input .input_phone {
+  width: 100%;
+  height: 50px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1px solid #D7DDE4;
+  margin-bottom: 20px;
+}
+.window .window_middle .window_input .input_phone img {
+  margin-left: 16.7px;
+  margin-right: 13.1px;
+}
+.window .window_middle .window_input .input_pass {
+  width: 100%;
+  height: 50px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1px solid #D7DDE4;
+  margin-bottom: 20px;
+}
+.window .window_middle .window_input .input_pass img {
+  margin-left: 16.7px;
+  margin-right: 13.1px;
+}
+.window .window_middle .window_input .input_sms {
+  width: 100%;
+  height: 50px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1px solid #D7DDE4;
+  margin-bottom: 20px;
+}
+.window .window_middle .window_input .input_sms .send_sms p {
+  font-family: PingFangSC-Regular;
+  font-size: 14px;
+  color: #239EFF;
+  letter-spacing: 0;
+  text-align: left;
+  padding-left: 14px;
+  margin-right: 16px;
+  border-left: 1px solid #D7DDE4;
+  height: 20px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  cursor: pointer;
+}
+.window .window_middle .window_input .input_sms input {
+  width: 192px;
+  padding-left: 21.7px;
+}
+.window .window_middle .window_btn {
+  margin-bottom: 20px;
+}
+.window .window_middle .window_btn button {
+  border: none;
+  width: 100%;
+  height: 50px;
+  background: #239BF9;
+  -webkit-border-radius: 2px;
+  border-radius: 2px;
+  font-family: PingFangSC-Medium;
+  font-size: 18px;
+  color: #FFFFFF;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.window .window_middle .window_end {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+.window .window_middle .window_end .self_login {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+.window .window_middle .window_end .self_login input {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+.window .window_middle .window_end .self_login .self_login_line {
+  color: #D7DDE4;
+  margin-left: 8px;
+  margin-right: 8px;
+}
+.window .window_middle .window_end p {
+  font-family: PingFangSC-Regular;
+  font-size: 14px;
+  color: #333333;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.window .window_middle .window_end .sms {
+  font-family: PingFangSC-Regular;
+  font-size: 14px;
+  color: #239EFF;
+  letter-spacing: 1px;
+  text-align: right;
+  display: block;
+  margin-left: auto;
+}
+.window .window_middle .back_login {
+  font-family: PingFangSC-Regular;
+  font-size: 14px;
+  color: #239EFF;
+  letter-spacing: 1px;
+  cursor: pointer;
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>身份验证成功！</title>
+    <script src="/static/js/axios.main.js"></script>
+    <script src="/static/js/js-cookie.js"></script>
+    <script src="/js/queryString.js"></script>
+</head>
+<body>
+    <div id="success" class="message">
+        <img src="/img/personsuccess.png" alt="">
+        <p>身份验证成功！</p>
+    </div>
+</body>
+<% include ./component/apiurl.html %>
+<script>
+    var locationSearch = window.location.search
+    function saveVerifyResult() {
+        axios.post(apiurl + '/user/saveCertify', {
+            user_id: parseInt(locationSearch.substring(4,locationSearch.length)),
+            result:"success"
+        }).then(function (res3) {
+            if(res3.data.res_code != 1){
+                console.log(res3.data.msg);
+            }
+        })
+    }
+    saveVerifyResult()
+</script>
+<style >
+    .message img{
+        width: 265px;
+        height: 219px;
+        display: block;
+        margin: 0 auto;
+    }
+    .message p{
+        font-family: PingFangSC-Regular;
+        font-size: 20px;
+        color: #474C63;
+        letter-spacing: 0;
+        text-align: center;
+        line-height: 16px;
+    }  
+</style>
+</html>

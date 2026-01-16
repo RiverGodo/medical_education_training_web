@@ -1,0 +1,47 @@
+<div class="asking-notes">
+    <div class="asking-heads"> 
+        <img :src="tabtype == 2 ? '/img/ask/ask.jpg' : isActivBgWhite&&tabtype==3 ? '/img/ask/note-white.png' : '/img/ask/note.png'" />
+        <span :style="`color: ${isActivBgWhite ? '#333' : '#fff'};`" class="title">我的{{typeTitle}}</span>
+        <span :style="`color: ${isActivBgWhite ? '#333' : '#fff'};`" class="right" v-if="tabtype == 2">{{askInfo.count}} 问 | {{askInfo.answer_count}} 答</span>
+        <span :style="`color: ${isActivBgWhite ? '#333' : '#fff'};`" class="right" v-if="tabtype == 3">{{noteList.length}} 条</span>
+        <Button @click="openModal" class="ask-btn"><img src="/img/ask/problems.png"/>{{btnTitle}}</Button>
+    </div>
+    <div v-if="tabtype == 2&&list.length == 0 || tabtype == 3&&noteList.length == 0" class="ask-no">
+        <img style="width:82px;" :src="tabtype == 2 ? '/img/ask/no2.png' : '/img/ask/no3.png'" />
+        <p class="no-title">暂无{{typeTitle}}</p>
+    </div>
+    <div v-if="list.length>0&&tabtype == 2">
+        <div :style="`background-color: ${isActivBgWhite ? 'rgb(248, 248, 248)' : 'rgba(255, 255, 255, 0.1)'};`"  v-for="(t,i) in list" v-if="i<3" :key="i" @click="seeAsk(t,i)" class="ask-view">
+            <div class="lefts">
+                <img class="imgs" :src="t.head_img_url" />
+                <img v-if="t.state" class="essences" src="/img/ask/essences.png" />
+                <div v-if="t.answer_count"><img src="/img/ask/reply.png" /> <span class="nums">{{t.answer_count}}</span></div>
+            </div>
+            <div class="ask-item">
+                <p :style="`color: ${isActivBgWhite ? '#333' : '#fff'};`" class="ask-item-title">{{t.title}}</p>
+                <div v-if="t.answer_count" class="ask-reply-view" v-for="(it, l) in t.answers" :key="l">
+                    <img class="ask-reply-img" :src="it.head_img_url"/>
+                    <p :style="`color: ${isActivBgWhite ? '#333' : '#fff'};`" class="ask-reply">{{it.answer}}</p>
+                </div>
+            </div>
+            <img class="ask-more1" src="/img/ask/more1.png" />
+        </div>
+    </div>
+    <div v-if="noteList.length>0&&tabtype == 3">
+        <div :style="`background-color: ${isActivBgWhite ? 'rgb(248, 248, 248)' : 'rgba(255, 255, 255, 0.1)'};`" @click="seeAsk(t,i)" class="note-view" v-for="(t,i) in noteList" v-if="i<3" :key="i">
+            <div :class="isActivBgWhite ? 'note-details-white' : 'note-details'" v-html="t.note"></div>
+            <div class="time">
+                <span :style="`color: ${isActivBgWhite ? 'rgb(51, 51, 51)' : 'rgba(255, 255, 255, 0.5)'};`">{{t.create_time}}</span>
+                <img class="ask-more2" src="/img/ask/more1.png" />
+            </div>
+        </div>
+    </div>
+    <div v-if="tabtype == 3&&noteList.length > 1 || tabtype == 2&&list.length > 1" @click="checkqa" style="font-size: 12px;color: #4098FF;text-align: right;margin-top: 10px;cursor: pointer">
+        <div v-show="tabtype == 2">
+            更多问答 >
+        </div>
+        <div v-show="tabtype == 3">
+            更多笔记 >
+        </div>
+    </div>
+</div>

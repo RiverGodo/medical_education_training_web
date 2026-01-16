@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>首页</title>
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/swiper.main.css">
+    <link rel="stylesheet" href="/css/window.css">
+    <script src="/static/js/swipermain.js"></script>
+    <script src="/static/js/vue.main.js"></script>
+    <script src="/static/js/qrcode.js"></script>
+    <script src="/js/setCookies.js"></script>
+</head>
+<body onload="isIe()">
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div id="loginApp">
+    <div class="kefuicon">
+        <img onclick="jumpKF()" class="rabi" src="/img/consultation.gif" alt="">
+        <img onclick="jumpUse()" style="width: 100px;height:20px;" src="/img/aboutus/useruse.png" alt="">
+    </div>
+    <div class="hidden">
+        <div class="hidden-main" style="z-index:111">
+            <div v-if="isShow" class="login-main">
+                <div style="width: 100%;display: flex;border-bottom: 1px solid rgba(111,128,138,0.30); align-items: center">
+                    <div :class="pane == 'name1' ? 'act-pane' : ''" @click="setTabs('name1')" style="flex: 1;height: 31px;padding-top: 8px;">账号登录</div>
+                    <!-- <div :class="pane == 'name1' ? '' : 'act-pane'" @click="setTabs('name2')" style="flex: 1;height: 31px;padding-top: 8px;">扫码登录</div> -->
+                </div>
+                <div v-if="pane == 'name1'">
+                    <div class="login-index" style="display:none">
+                        <p style="padding-top: 30px">Hello,
+                        </p>
+                        <p id="homeLogoTitleText" class="header-hello">欢迎来到{{logoTitleText}}</p>
+                        <form action="">
+                            <input type="text" id="usn" placeholder="请输入手机号">
+                            <input onkeypress="enterHandler(event)" type="password" id="pwd" placeholder="请输入密码"><br>
+                            <button onclick="beforeSubmit(1)" type="button" style="cursor: pointer;">登录</button>
+                            <div class="login-index-bottom">
+                                <!-- <input type="checkbox">
+                                <p>自动登录</p> -->
+                                <p onclick="changelogintype(1)" class="changesms">验证码登录 ></p>
+                                <!-- <a href="/register">去注册</a> -->
+                            </div>
+                        </form>
+                    </div>
+                    <div class="login-index login-index2" style="display:none">
+                        <p style="padding-top: 30px">Hello,
+                        </p>
+                        <p class="header-hello">欢迎来到{{logoTitleText}}</p>
+                        <form action="">
+                            <input type="text" id="usn2" placeholder="请输入手机号">
+                            <div class="sendsms_main">
+                                <input onkeypress="enterHandler2(event)" type="text" id="sms" placeholder="请输入验证码">
+                                <p>|</p>
+                                <button onclick="sendsms2()" type='button' id="sendsms">发送验证码</button>
+                            </div>
+                            <button onclick="beforeSubmit(2)" type="button" style="cursor: pointer;">登录</button>
+                            <div id="switch-password-login-id" style="display:none" class="login-index-bottom">
+                                <p onclick="changelogintype(2)" class="changesms">密码登录 ></p>
+                                <!-- <a href="/register">免费注册</a> -->
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div v-if="pane == 'name2'">
+                    <div class="login-index">
+                        <p style="padding-top: 30px">Hello,</p>
+                        <p class="header-hello">使用“医学云课堂”APP扫码登录</p>
+                        <div style="width:148px;height:150px;margin:20px 40px;" id="LoginQrcode"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="login-index islogin islogin-view" style="display:none;">
+                <h2 style="font-weight: normal;">欢迎回来！</h2>
+                <div class="islogin-img"><img id="loginimg" src="/img/default-header.jpg" alt=""></div>
+                <h4 id="username"></h4>
+                <button id="starplay" style="cursor: pointer;" onclick="jumpcourse()"><span>开始学习</span></button>
+                <button id="gobuy" style="cursor: pointer;display: none;margin: 0 auto;margin-top: 20px;" onclick="gobuys()"><span>立即报名</span></button>
+            </div>
+        </div>
+        <%if(swiper.data.length == 1){%>
+            <div style="background: url(<%=swiper.data[0].background_img_url%>) no-repeat;background-size: 100% 390px;width:100%;height: 390px;">
+                <img style="border-radius:8px;cursor:pointer;width: 1200px;height: 100%;" src="<%=swiper.data[0].img_url%>" onclick="jumpweb('<%=swiper.data[0].target%>','<%=swiper.data[0].related_id%>','<%=swiper.data[0].default_redirect_url%>','<%=swiper.data[0].redirect_url%>')" alt="">
+            </div>
+        <% }else{ %>
+            <% include ./component/swiper.html %>
+        <%}%>
+    </div>
+    <div style="min-width: 1200px;margin:0 auto;" class="container">
+        <div class="nav">
+            <%if(recommendList.data.length > 0){%>
+                <p style="color: #333333;font-size: 48px;text-align: center;margin-top: 50px;">推荐课程</p>
+            <%}%>
+            <%if(recommendList.data.length > 0){%>
+                <p style="font-family: PingFangSC-Regular;font-size: 24px;color: #8a8a8a;letter-spacing: 1px;text-align: center;"> Recommended Courses</p>
+            <%}%>
+            <% for (let p = 0; p < recommendList.data.length; p++) { %>
+                <% if(recommendList.data[p]){ %>
+                    <div class="nav-bar">
+                        <div class="good-teacher">
+                            <div class="view-md">
+                                <div class="good-teacher-carousel">
+                                    <div class="good-teacher-left">
+                                        <% if(recommendList.data[p].type == 'product'){ %>
+                                            <% if(recommendList.data[p].video){ %>
+                                                <div onclick="hideplay(this,0)" class="video-top-play" id="video-play">
+                                                        <img src="/img/Group Copy.png" alt="">
+                                                    </div>
+                                            <video controlsList="nodownload" id="videos0" controls muted poster="<%=recommendList.data[p].default[0] %>"
+                                                style="object-fit:fill;height:432px;width:100%;background:transparent url('<%=recommendList.data[p].default[0] %>') 50% 50% no-repeat;border-radius: 5px;"
+                                                src="<%=recommendList.data[p].video%>"></video>
+                                            <%  }else{ %>
+                                                <%  if(recommendList.data[p].default.length == 1){ %>
+                                                    <img style="height:432px;cursor: pointer;" onclick="jumpkefu(<%= recommendList.data[p].pcl_id %>)" src="<%=recommendList.data[p].default[0]%>" alt="">
+                                                <% }else{ %>
+                                                <div class="swiper3" style="height:432px;overflow: hidden;cursor: pointer;">
+                                                    <div class="swiper-wrapper">
+                                                        <% for (let d = 0; d < recommendList.data[p].default.length; d++) {  %>
+                                                            <div class="swiper-slide" onclick="jumpkefu(<%= recommendList.data[p].pcl_id %>)"><img class="firstswip" src="<%= recommendList.data[p].default[d] %>" alt="" style="width:100%;height:100%"></div>
+                                                        <%  } %>
+                                                    </div>
+                                                    <div class="swiper-pagination" style="bottom:20px"></div>
+                                                </div>
+                                                <% } %>
+                                            <% } %>
+                                        <% }else if(recommendList.data[p].type == 'collection'){ %>
+                                            <img style="height:432px;cursor: pointer;" onclick="jumpCollection(<%= recommendList.data[p].pcl_id %>)" src="<%=recommendList.data[p].new_img_url%>" alt="">
+                                        <% }else{ %>
+                                            <img style="height:432px;cursor: pointer;" onclick="jumpLive(<%= recommendList.data[p].pcl_id %>)" src="<%=recommendList.data[p].new_img_url%>" alt="">
+                                        <% } %>
+                                        <% if(recommendList.data[p].type == 'collection'){ %>
+                                            <div class="collection_number">
+                                                <p style="font-size: 32px;margin-top: 6px;"><%= recommendList.data[p].product_num %></p>
+                                                <p>课件</p>
+                                            </div>
+                                        <% } %>
+                                        <% if(recommendList.data[p].type == 'live'){ %>
+                                            <% if(recommendList.data[p].next_live_time != null){ %>
+                                                <div class="live_left">
+                                                    <img src="/img/live.png" alt="">
+                                                    <p><%= recommendList.data[p].next_live_time%></p>
+                                                </div>
+                                            <% } %>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <div class="good-teacher-title">
+                                    <div style="display: flex;align-items: center;">
+                                        <% if(recommendList.data[p].type == 'collection'){ %>
+                                            <div class="good-teacher-title-span">
+                                                <span style="font-size: 22px;">集</span>
+                                            </div>
+                                        <% } %>
+                                        <p class="first-teacher-title"> <%= recommendList.data[p].title%></p>
+                                    </div>
+                                    <p class="sec-teacher-title"><%= recommendList.data[p].short_description%></p>
+                                </div>
+                                <div class="job-platform-bottom">
+                                    <button class="orange-btn button--ujarak" onclick="jumpKF(<%= recommendList.data[p].pcl_id %>)">在线咨询</button>
+                                    <% if(recommendList.data[p].type == 'collection'){ %>
+                                        <button class="orange-btn button--ujarak blues" onclick="jumpCollection(<%= recommendList.data[p].pcl_id %>)">立即报名</button>
+                                    <% }else if(recommendList.data[p].type == 'live'){ %> 
+                                        <button class="orange-btn button--ujarak blues" onclick="jumpLive(<%= recommendList.data[p].pcl_id %>)">立即报名</button>
+                                    <% }else{ %>
+                                        <% if(recommendList.data[p].state == 4){ %> 
+                                            <button class="orange-btn button--ujarak blues" onclick="jumpkefu(<%= recommendList.data[p].pcl_id %>)">课程入口</button>
+                                        <% }else{ %>
+                                            <button class="orange-btn button--ujarak blues" onclick="jumpkefu(<%= recommendList.data[p].pcl_id %>)">立即报名</button>
+                                        <% } %>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            <% } %>
+            <div class="train-course" style="background:#DFECFC;height:500px">
+                <transition name="fade">
+                    <div class="train-course-title">
+                        <p class="title">培训特色</p>
+                        <p>Training Characteristics</p>
+                    </div>
+                </transition>
+                <div class="train-course-body view-md">
+                    <div class="characteristics">
+                        <div class="characteristics-train">
+                            <div class="characteristics-train-img">
+                                <img src="/img/Artboard.png" alt="" onmouseover="hugeChange(this)"  onmouseout="smallChange(this)">
+                            </div>
+                            <div class="characteristics-train-detial">
+                                <p class="small_title">线上线下结合</p>
+                            </div>
+                        </div>
+                        <div class="characteristics-train">
+                            <div class="characteristics-train-img">
+                                <img src="/img/Artboard Copy.png" alt="" onmouseover="hugeChange(this)"  onmouseout="smallChange(this)">
+                            </div>
+                            <div class="characteristics-train-detial">
+                                <p class="small_title">专业培训师资</p>
+                            </div>
+                        </div>
+                        <div class="characteristics-train">
+                            <div class="characteristics-train-img">
+                                <img src="/img/Artboard Copy 2.png" alt="" onmouseover="hugeChange(this)" onmouseout="smallChange(this)">
+                            </div>
+                            <div class="characteristics-train-detial">
+                                <p class="small_title">专业化培训教材</p>
+                            </div>
+                        </div>
+                        <div class="characteristics-train">
+                            <div class="characteristics-train-img">
+                                <img src="/img/Artboard Copy 3.png" alt="" onmouseover="hugeChange(this)" onmouseout="smallChange(this)">
+                            </div>
+                            <div class="characteristics-train-detial">
+                                <p class="small_title">严格质量控制</p>
+                            </div>
+                        </div>
+                        <div class="characteristics-train">
+                            <div class="characteristics-train-img">
+                                <img src="/img/Artboard Copy 4.png" alt="" onmouseover="hugeChange(this)" onmouseout="smallChange(this)">
+                            </div>
+                            <div class="characteristics-train-detial">
+                                <p class="small_title">证书学分认证</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% if(openClassList.data.data.length != 0){ %>
+                <div class="tj-course">
+                    <h2>精品公开课</h2>
+                    <p>Boutique Public Class</p>
+                    <div class="live">
+                        <div class="video-control">
+                            <div class="video-play" id="video-plays">
+                                <img src="/img/Group Copy.png" alt="">
+                            </div>
+                            <video controlsList="nodownload" @click="pauseVideo(<%= openClassList.data.data[0].id %>, this)" controls id="video" class="play" poster="https://sfile.9mededu.com/wenda/20200109164402.jpg" src="<%= openClassList.data.data[0].video_url %>" style="object-fit:fill; width: 800px; height: 450px;  cursor: pointer;    outline: none;"></video>
+                            <div style="display: none" class="video-bottom">
+                                <div class="play" @click="pauseVideo()">
+                                    <img id='play' src="/img/Play.png" alt="">
+                                    <img id='pause' style="display:none" src="/img/pause.png" alt="">
+                                </div>
+                                <div class="sound" onmouseover="lineout()">
+                                    <img id='voices' src="/img/Voice.png" alt="">
+                                    <div id="soundChange" style="display: none;" onmouseover="lineout()" onmouseout="linehide()" onclick="changeSound()">
+                                        <input id="videoLine" type="range" min="1" max="100" />
+                                    </div>
+                                </div>
+                                <div class="time">
+                                    <p style="color: #ffffff;opacity: 1;" id="video-time-now">0:00 </p>
+                                    <p style="margin-left: 5px;">/</p>
+                                    <p id="video-time" style="margin-left: 5px;"> 3:00</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="video-list">
+                            <p class="video-title">课程目录</p>
+                            <div class="video_open">
+                                <% for (let d = 0; d < openClassList.data.data.length; d++) { %>
+                                    <div id="open<%= openClassList.data.data[d].id %>" class="video-title-item"  onclick="playVideo('<%= openClassList.data.data[d].id %>','<%= openClassList.data.data[d].video_url %>')" >
+                                        <p class="video-item" id="open_title<%= openClassList.data.data[d].id %>"><%= openClassList.data.data[d].title %></p>
+                                    </div>
+                                <%}%>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <%}%>
+        </div>
+    </div>
+    <% include ./component/certification-info.html %>
+    <% include ./component/pop-notification.html %>
+    </div>
+    <% include ./component/footer.html %>
+</body>
+<script>
+    var PostData = async (url, data) => {
+        let res = await axios.request({
+            url: apiurl + '/' + url,
+            data: { token: Cookies.get("<%= token %>"), ...data },
+            method: 'POST',
+        })
+        return res.data || {}
+    }
+    const localhostUrl = '<%=localhostUrl%>'
+    console.log(localhostUrl, 'localhostUrl')
+    var app = new Vue({
+        el: '#loginApp',
+        data() {
+            return {
+                notificationList: [],
+                certificationUrl: '',
+                logoTitleText: '',
+                pane: 'name1',
+                qrcode: null,
+                times: null,
+                isShow: true
+            }
+        },
+        mounted() {
+            this.checkUserInfo()
+            setTimeout(() => {
+                const logoTitleText = sessionStorage.getItem('HomeLogoTitleText')
+                this.logoTitleText = logoTitleText
+            }, 20)
+            this.pane = 'name1'
+            this.isShow = Cookies.get("<%= token %>") ? false : true
+            const VIDEO = document.getElementById('video')
+            VIDEO&&VIDEO.addEventListener('ended', () => {
+                document.getElementById("video-plays").style.display = "flex"
+            })
+            VIDEO&&VIDEO.addEventListener('play', (val) => {
+                document.getElementById("video-plays").style.display = "none"
+            })
+        },
+        methods: {
+            openCertification(){
+                if(this.certificationUrl&&!Cookies.get("certificationModalState")) {
+                    setCookies('certificationModalState', 1)
+                    document.getElementById("certification-infos").style.display = "block";
+                }
+            },
+            closeNotifications(){
+                let d = []
+                this.notificationList.map(t => d.push(t.spm_id))
+                PostData('platform/message/modifyPopMsgState',{spm_ids: d})
+                document.getElementById("pop-notifications").style.display = "none";
+                this.openCertification()
+            },
+            getPmMsg(){
+                PostData('platform/message/getPopMsg', {organization_id: +localStorage.getItem('MechanismIds')}).then(r => {
+                    if (r.res_code == 1) {
+                        this.notificationList = r.data
+                        if(r.data.length>0){
+                            document.getElementById("pop-notifications").style.display = "flex";
+                        }else this.openCertification()
+                    }
+                })
+            },
+            checkUserInfo() {
+                PostData('user/checkUserInfo', {organization_id: +localStorage.getItem('MechanismIds')}).then(r => {
+                    if (r.res_code == -1) {
+                        const {is_certify, is_perfect, is_open_auth} = r.data
+                        this.certificationUrl = is_open_auth === 1&&is_perfect == 0 ? 'index#/personal-info?types=certify' : 'index#/personal-info'
+                    }
+                    this.getPmMsg()
+                })
+            },
+            goCertification(){
+                if(this.certificationUrl) window.location.href = this.certificationUrl
+            },
+            closeCertificationInfos(){
+                document.getElementById("certification-infos").style.display = "none";
+            },
+            pauseVideo(id) {
+                document.getElementById("video-plays").style.display = "none"
+                PostData('product/student_open/add', {curriculum_id: id})
+            },
+            setTabs(name){
+                this.pane = name
+                if(name == 'name1'){
+                    this.$nextTick(() => {
+                        var loginindex = document.getElementsByClassName("login-index")[0];
+                        loginindex.style.display = 'block';
+                    })
+                    if(this.times) clearInterval(this.times)
+                }
+                if(name == 'name2') this.getData()
+            },
+            getUserLogin(qr_uuid){
+                this.times = setInterval(() => {
+                    PostData('user/getLoginLoop',{qr_uuid}).then(r => {
+                        if(r.res_code == 1&&r.data.login_status) {
+                            if(this.times) clearInterval(this.times)
+                            let da = r.data.userInfo[0]
+                            axios.post('/scanLoginSetCookie',{token: r.data.token})
+                            setCookies('indexbtn',2)
+                            localStorage.setItem("nick_name",da.realname || da.username);
+                            window.location.href = "/";
+                            setCookies('head_img_url', da.head_img_url)
+                            setCookies('user_id', da.id)
+                            PostData('user/getUsreDetail',{token: r.data.token, organization_id: +localStorage.getItem('MechanismIds'),}).then(res => {
+                                if(res.res_code == 1){
+                                    setCookies('integrated', res.data.integrated)
+                                    setCookies('have_product', res.data.have_product)
+                                    setCookies('new_msg', res.data.new_msg)
+                                }
+                            })
+                        }
+                        if(r.res_code == (-114))  {
+                            if(this.times) clearInterval(this.times)
+                            alert('APP已拒绝授权登录')
+                            window.location.href = "/";
+                        }
+                    })
+                }, 1000)
+            },
+            getData(){
+                PostData('user/getLoginUUID').then(r => {
+                    if(r.res_code == 1){
+                        this.qrcode = new QRCode(document.getElementById("LoginQrcode"), { width : 148, height : 150 });
+                        this.qrcode.makeCode(r.data);
+                        this.getUserLogin(r.data)
+                    }
+                })
+            }
+        },
+    })
+    var firstswip = document.querySelectorAll(".firstswip");
+    var loginindex = document.getElementsByClassName("login-index")[0];
+    var islogin = document.getElementsByClassName("islogin")[0];
+    var username = document.getElementById("username");
+    var videoLine = document.getElementById("videoLine");
+    var video = document.getElementById("video");
+    var videoTitleItem = document.getElementsByClassName("video-title-item");
+    var videoPlay = document.getElementById("video-play");
+    var videoTime = document.getElementById("video-time");
+    var videoTimeNow = document.getElementById("video-time-now");
+    var loginimg = document.getElementById("loginimg");
+    var playimg = document.getElementsByClassName("play_img");
+    var soundChange = document.getElementById("soundChange");
+    var paused = document.getElementById('paused');
+    var voices = document.getElementById('voices');
+    var smslogin = document.getElementsByClassName("login-index2")[0];
+    var usn2 = document.getElementById("usn2");
+    var countdown = 60;
+    var sendsms = document.getElementById("sendsms");
+    setCookies('indexbtn',1)
+    if (Cookies.get("<%= token %>")) {
+        var n = window.localStorage.getItem("nick_name") ? window.localStorage.getItem("nick_name") : "未命名";
+        var m = Cookies.get("head_img_url") ? Cookies.get("head_img_url") : "/img/default-header.jpg";
+        loginimg.src = decodeURIComponent(m);
+        username.innerHTML = n;
+    }
+    getswiper();
+    function isloginindex() {
+        var cookies = Cookies.get("<%= token %>")
+        if (cookies) {
+            islogin.style.display = 'block';
+        } else {
+            if(sub == 'z2yy'){
+                smslogin.style.display = 'block';
+            }else loginindex.style.display = 'block';
+        }
+    }
+    isloginindex();
+    function beforeSubmit(types) {
+        if (Cookies.get('indexbtn') == 1) {
+            setcookie(types); 
+        }
+    }
+    function jumpcourse() {
+        window.location.href = "index#/my-starts/course"
+    }
+    function jumpregister() {
+        window.location.href = "register"
+    }
+    function jumpkefu(id) {
+        window.location.href = "/onlineclass?product_id=" + id + ""
+    }
+    function jumpCollection(id) {
+        window.location.href = "/classCollection?collection_id=" + id + ""
+    }
+    function jumpweb(target,relatedId,defaultRedirectUrl,redirectUrl) {
+        switch (parseInt(target)) {
+            case 1:
+                window.location.href = "/liveSingleClass?liveid="+parseInt(relatedId)
+                break;
+            case 2:
+                window.location.href = "/onlineclass?product_id="+parseInt(relatedId)
+                break;
+            case 3:
+                window.location.href = "/classCollection?collection_id="+parseInt(relatedId)
+                break;
+            case 4:
+                window.location.href = "/newsDesc?news_id="+parseInt(relatedId)
+                break;
+            case 5:
+                switch (parseInt(defaultRedirectUrl)) {
+                    case 1:
+                        window.location.href = "/classRoom"
+                        break;
+                    case 2:
+                        window.location.href = "/newsDetial"
+                        break;
+                    case 3:
+                        window.location.href = "/aboutUs"
+                        break;
+                    case 4:
+                        window.location.href = "/aboutUs?about-us"
+                        break;
+                    case 5:
+                        window.location.href = "/aboutUs?fuwu"
+                        break;
+                    case 6:
+                        window.location.href = "/aboutUs?userNeedKnow"
+                        break;
+                    case 7:
+                        window.location.href = "/aboutUs?user-use"
+                        break;
+                }
+                break;
+            case 6:
+                const URL = (redirectUrl.includes('http://')||redirectUrl.includes('https://')) ? redirectUrl : 'http://' + redirectUrl
+                window.open(URL)
+                break;
+        }
+    }
+    function lineout() {
+        if (soundChange.style.display == "block") {
+            soundChange.style.display = "none"
+        } else {
+            soundChange.style.display = "block"
+        }
+    }
+    function linehide() {
+        if (soundChange.style.display == "block") {
+            soundChange.style.display = "none"
+        } else {
+            soundChange.style.display = "block"
+        }
+        if (document.getElementById("videoLine").value / 100 == 0.01) {
+            voices.src = '/img/novoice.png'
+        }else{
+            voices.src = '/img/Voice.png'
+        }
+    }
+    function changeSound() {
+        video.volume = document.getElementById("videoLine").value / 100
+    }
+    function playVideo(a, videourl) {
+        let videopen = document.getElementsByClassName("video_open")[0].childNodes
+        let videotite = document.getElementsByClassName("video_opens_title")
+        for (let d = 0; d < videotite.length; d++) {
+            videotite[d].className = "video-item"
+        }
+        for (let i = 0; i < videopen.length; i++) {
+            videopen[i].className = "video-title-item"
+        }
+        document.getElementById("play").style.display = 'none'
+        document.getElementById("pause").style.display = 'block'
+        video.className = "pause"
+        video.play()
+        let open = document.getElementById("open"+a)
+        let opentitle = document.getElementById("open_title"+a)
+        open.className = "video_opens"
+        opentitle.className = "video_opens_title"
+        if(video&&video.duration){
+            setTimeout(function()  {
+            videoTime.innerHTML = (video.duration / 60).toFixed(2).replace(".", ":");
+            }, 800);
+        }
+        if(video&&video.currentTime){
+            setInterval(function()  {
+                videoTimeNow.innerHTML = (video.currentTime / 60).toFixed(2).replace(".", ":");
+            }, 100);
+        }
+        var videoplays = document.getElementById("video-plays")
+        video.src = videourl
+        videoplays.style.display = "none"
+        video.play()
+    }
+    function playVideoImgOver(a) {
+      a.style.background = "url(/img/playbox3.png) no-repeat"
+      a.style.backgroundPositionX = '10px'
+      a.style.backgroundPositionY = '15px'
+      a.style.backgroundColor = '#333333'
+    }
+    function playVideoImgOut(a) {
+        a.style.background = "url(/img/playbox2.png) no-repeat"
+        a.style.backgroundPositionX = '10px'
+        a.style.backgroundPositionY = '15px'
+    }
+    //我的公开课
+    if(video&&video.duration){
+        setTimeout(function()  {
+            videoTime.innerHTML = (video.duration / 60).toFixed(2).replace(".", ":")
+        }, 800);
+    }
+    if(video&&video.currentTime){
+        setInterval(function()  {
+            videoTimeNow.innerHTML = (video.currentTime / 60).toFixed(2).replace(".", ":")
+        }, 100);
+    }
+    // video.addEventListener('pause',function () {
+    //     paused.src = '/img/Play.png'
+    // })
+    // video.addEventListener('play',function () {
+    //     paused.src = '/img/pause.png'
+    // })
+    function hugeChange(image) {
+        image.style.transform = "scale(1.5,1.5)"
+    }
+    function smallChange(image) {
+        image.style.transform = "scale(1,1)"
+    }
+    function enterHandler(event) {
+        var keyCode = event.keyCode ? event.keyCode : event.which ? event.which : event.charCode;
+        if (keyCode == 13) {
+            beforeSubmit(1);
+        }
+    }
+    function enterHandler2(event) {
+        var keyCode = event.keyCode ? event.keyCode : event.which ? event.which : event.charCode;
+        if (keyCode == 13) {
+            beforeSubmit(2);
+        }
+    }
+    function jumpKF() {
+        window.open('https://cschat-ccs.aliyun.com/index.htm?tntInstId=_1EpihUm&scene=SCE00004251')
+    }
+    function closeKF() {
+        document.getElementsByClassName('kefuicon')[0].style.display = 'none'
+    }
+    function changeIndexButton() {
+        var starplay = document.getElementById('starplay')
+        var gobuy = document.getElementById('gobuy')
+        if (Cookies.get("have_product") != "true") {
+            if(starplay)  starplay.style.display = "none"
+            if(gobuy) gobuy.style.display = "block"
+        }
+    }
+    changeIndexButton();
+    function hideplay (imgs,ids) {
+        imgs.style.display = "none"
+        document.getElementById("videos"+ids).play()
+    }
+    function gobuys () {
+        window.location.href = "/classRoom"
+    }
+    function changelogintype(types) {
+        if (types == 1) {
+            loginindex.style.display = "none";
+            smslogin.style.display = "block";
+            document.getElementById("switch-password-login-id").style.display = "flex";
+        }else{
+            loginindex.style.display = "block";
+            smslogin.style.display = "none";
+        }
+    }
+    function sendsms2() {
+        if (usn2.value.length > 0) {
+            if (usn2.value.trim().length != 11) {
+                alert('请输入11位手机号', '提示', {
+                    confirmButtonText: '确定',
+                    callback: function (action) {}
+                });
+                return false;
+            }
+        } else {
+            alert('请输入手机号!', '提示', {
+                confirmButtonText: '确定',
+                callback: function (action) {}
+            });
+            return false;
+        }
+        if (countdown == 0) {
+            usn2.removeAttribute("disabled")
+            usn2.style.cursor = "pointer"
+            sendsms.style.color = "#239bf9"
+            sendsms.style.cursor = "pointer"
+            sendsms.innerHTML = "发送验证码"
+            sendsms.onclick = function () {
+                sendsms2()
+            }
+            countdown = 60;
+        } else {
+            if (countdown == 60) {
+                issendsms()
+                sendsms.style.color = "#a4a4a4"
+                sendsms.style.cursor = "no-drop"
+                usn2.style.cursor = "no-drop"
+                usn2.setAttribute("disabled", "disabled")
+            }
+            sendsms.onclick = ""
+            sendsms.innerHTML = "已发送(" + countdown + "s)";
+            countdown--;
+            setTimeout(function () {
+                sendsms2()
+            }, 1000)
+        }
+    }
+    function issendsms() {
+        axios.post(apiurl+"/user/sendSms", {
+            phone: usn2.value,
+            type:2
+        }).then(function (res) {
+            if (res.data.res_code != 1) {
+                alert(res.data.msg)
+            }
+        })
+    }
+    function jumpUse(){
+        window.location.href = '/aboutUs?user-use'
+    }
+    function jumpLive(id){
+        window.location.href = '/liveSingleClass?liveid=' + id
+    }
+</script>
+<% include ./component/islog.html %>
+<style>
+    .video-title-item{
+        background: url(/img/playbox2.png) no-repeat;
+        background-position-x: 10px;
+        background-position-y: 15px;
+    }
+    .video-item:hover {
+        color: rgb(35, 155, 249) ;
+    }
+    .video-title-item:hover{
+        background: url(/img/playbox3.png) no-repeat ;
+        background-position-x: 10px ;
+        background-position-y: 15px ;
+    }
+    .video_opens{
+        background: url(/img/playbox3.png) no-repeat ;
+        color : #3daaff !important;
+        background-position-x: 10px;
+        background-position-y: 15px;
+        background-color: #1f1f1f;
+    }
+    .header{
+        margin-bottom: 0px;
+    }
+</style>
+</html>

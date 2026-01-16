@@ -1,0 +1,33 @@
+<!-- 先加载ejs、vue是后加载的（问题： 看课页：两个弹窗一闪而过） -->
+<div id="operational-note-ask-view" style="display: none;"  class="operational-ask">
+    <div class="operational-modal">
+        <div class="operational-heads">
+            <span>{{modalTypeTitle}}</span>
+            <img @click="close1" src="/img/ask/close.png" />
+        </div>
+        <div class="operational-body">
+            <div v-if="tabtype == 2" class="ask-input-view">
+                <div class="operational-texts"><span style="color: #FB4053;">*</span> 问题</div>
+                <input v-model="title" class="inputs" placeholder="请一句话说明你的问题" />
+            </div>
+            <div class="ask-textarea-view">
+                <div v-if="tabtype == 2" class="operational-texts">描述</div>
+                <div class="textareas-views">
+                    <p v-if="showAskInit" @click="setFocusAsk" class="ask-inits">{{askHtmlsInit}}</p>
+                    <div @focus="focusAsk" id="ask-textarea-view-contenteditable" class="textareas" ref="changeHtmlsViews" contenteditable>
+                        <div style="font-family: PingFangSC-Regular;font-size: 15px; color: #212121; line-height: 28px;" ref="changeHtmls" v-html="htmls"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="operational-foot" :style="`margin-left: ${tabtype == 2 ? '56px' : 0}`">
+                <Upload ref="upload" :show-upload-list="false" action="//jsonplaceholder.typicode.com/posts/"
+                        :format="['jpg','jpeg','png']" :data="uploadData"
+                        accept="image/jpeg,image/png,image/jpg,image/bmp"
+                        :before-upload="handleBeforeUpload" :on-format-error="handleFormatError">
+                    <button type="primary" class="btn1"><img src="/img/ask/upload.png" /> 上传图片</button>
+                </Upload>
+                <button style="width: 70px;right: 0;" @click="confirm" class="btn2">提交</button>
+            </div>
+        </div>
+    </div>
+</div>

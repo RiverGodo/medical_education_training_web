@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>登录</title>
+    <link rel="stylesheet" href="/css/login.css">
+    <script src="/static/js/qrcode.js"></script>
+    <script src="/js/setCookies.js"></script>
+</head>
+<body onload="isIe()">
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div class="login-page-form el-row ">
+        <p>用户登录</p>
+        <form class="el-form">
+            <div class="el-form-item">
+                <div class="el-form-item__content">
+                    <div class="el-input">
+                        <input autocomplete="off" placeholder="请输入手机号" type="text" rows="2" validateevent="true" class="el-input__inner input-inner" id="usn">
+                    </div>
+                </div>
+            </div>
+            <div id="login-password" class="el-form-item">
+                <div class="el-form-item__content">
+                    <div class="el-input">
+                        <input autocomplete="on" onkeypress="enterHandler(event)" placeholder="请输入6-12位密码" type="password" rows="2" validateevent="true"
+                            class="el-input__inner input-inner" id="pwd">
+                    </div>
+                </div>
+            </div>
+            <div id="login-code" class="el-form-item">
+                <div class="el-form-item__content">
+                    <div style="display: flex;justify-content: center;" class="el-input">
+                       <div class="code-item-view">
+                        <input autocomplete="on" onkeypress="enterHandler(event)" placeholder="请输入验证码" type="text" validateevent="true"
+                          style="border:none !important;"  class="el-input__inner code-inputs" id="sms">
+                          <div class="login_send_sms">
+                              <span onclick="sendsms3('usn2')" id="sendsmsWin">发送验证码</span>
+                              <span id="sendsmsWin2" style="display: none"></span>
+                          </div>
+                       </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <div class="minding">
+            <div id="to-register-id" class="login-option">
+                <div>
+                    <a href=" " class="no-account">没有账号？</a>
+                    <a href="/register" class="free-register">免费注册</a>
+                </div>
+            </div>
+            <div class="login-btn-minding">
+                <button  onclick="beforeSubmit()" type="button" class="el-button login-btn el-button--primary">
+                    <span>登录</span>
+                </button>
+            </div>
+        </div>
+    </div>
+        <% include ./component/footer.html %>
+    </div>
+</body>
+<script>
+    var isCodeLogin = sub === 'z2yy';
+    function isZhejiangUniversity(){
+        console.log(sub,'KM')
+        const registerDom = document.getElementById('to-register-id')
+        const codeDom = document.getElementById('login-code')
+        const passwordDom = document.getElementById('login-password')
+        const phoneDom = document.getElementById('usn')
+        registerDom.style.display = isCodeLogin ? 'none' : 'block'
+        passwordDom.style.display = isCodeLogin ? 'none' : 'block'
+        codeDom.style.display = isCodeLogin ? 'block' : 'none'
+        if(isCodeLogin){
+            phoneDom.setAttribute('id', 'usn2')
+        }
+    }
+    isZhejiangUniversity()
+    function beforeSubmit() {
+        if(isCodeLogin){
+            setcookie(2)
+        }else{
+            setcookie(1)
+        }
+    }
+    function enterHandler(event){
+        var keyCode = event.keyCode ? event.keyCode:event.which ? event.which : event.charCode;
+        if (keyCode == 13){
+            beforeSubmit();
+        }
+    }
+</script>
+</html>

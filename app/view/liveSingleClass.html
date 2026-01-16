@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>在线直播</title>
+    <link rel="stylesheet" type="text/css" href="/css/onlineClassCourse.css" />
+    <script src="/static/js/qrcode.js"></script>
+</head>
+<body onload="isIe()">
+    <div class="nobuy" style="display:none">
+        <div class="nobuy-main">
+            <div class="nobuy-title">
+                <span>提&nbsp;示</span>
+                <div>
+                    <p onclick="handleClose()">X</p>
+                </div>
+            </div>
+            <div class="nobuy-body">
+                <span>本课程需付费购买后才可进行观看!</span>
+                <button onclick="gotoBuy()">立即购买</button>
+            </div>
+        </div>
+    </div>
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div class="dscj-course-detail">
+        <div class="dscj-course-detail-header" style="background-color:#ffffff">
+            <div class="breadcast" style="padding-bottom: 15px;">
+                <a href="/classRoom" class="router-link-active" style="color: #acacac">培训课程</a>
+                &gt;
+                <a href="" id="bread" class="router-link-active" style="color: #acacac"><%= res.data.live_detail.title%></a>
+            </div>
+            <div class="detail-wrap view-md">
+                <div class="detail-header-left" style="margin-right: 60px;margin-left: 0;width: 448px;height: 252px;">
+                    <img id="productimg" src="<%=res.data.live_detail.img_url %>" alt="">
+                </div>
+                <div class="detail-header-right" style="width: 500px;position: relative;">
+                    <p class="title" id="producttitle" style="margin-top: 0;"><%= res.data.live_detail.title%></p>
+                    <p class="content" id="description"><%= res.data.live_detail.short_description%></p>
+                    <div style="display: flex;position: absolute; bottom: 0;">
+                        <button onclick="jumpKF()" class="blueblock">在线咨询</button>
+                        <%if (res.data.live_detail.bought == true) {%>
+                            <button style="background:#dddddd;cursor:no-drop;color: #8a8a8a;margin-left: 11px;">已报名</button>
+                        <%}else{%>
+                            <button style="margin-left: 11px;" onclick="handleGo()">立即报名</button>
+                        <%}%>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dscj-course-detail-body" style="background-color:#fafafa">
+            <div class="view-md">
+                <div class="detail-body-left">
+                    <div class="el-tabs">
+                        <div class="el-tabs__header">
+                            <div class="el-tabs__nav-wrap">
+                                <div class="el-tabs__nav-scroll">
+                                    <div style="display: flex;border-bottom: 3px solid #eeeeee" class="el-tabs__nav">
+                                        <div class="al-tabs__item" id="kcdg" onclick="handleTab(this)" style="cursor: pointer">课程介绍</div>
+                                        <div class="al-tabs__item is-act" id="kcjs" onclick="handleTab(this)" style="cursor: pointer">课程大纲</div>
+                                    </div>
+                                </div>
+                                <div class="resize-triggers">
+                                    <div class="contract-trigger"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="el-tabs__content">
+                            <div class="al-tab-pane kcdg" id="btnC" style="display:none">
+                                    <div class="tab-container" id="producthtml">
+                                        <%- res.data.live_detail.description %>
+                                    </div>
+                            </div>
+                            <div class="al-tab-pane kcjs" id="btnC" style="display:block">
+                                    <% for (let i = 0; i < res.data.live_detail.catalogs.length; i++) { %>
+                                        <div class="live_class">
+                                            <% if(res.data.live_detail.catalogs[i].state == 1){ %>
+                                                <i class="live-flag">
+                                                    <span class="live-icon"></span>
+                                                </i>
+                                            <% }else if(res.data.live_detail.catalogs[i].state == 3){ %>
+                                                <img class="live_class_img" src="/img/relive.png" alt="">
+                                            <% }else{ %>
+                                                <img class="live_class_img" src="/img/playlive.png" alt="">
+                                            <% } %>
+                                            <div class="live_class_left">
+                                                <p class="title">
+                                                    <% if(res.data.live_detail.catalogs[i].state == 1){ %>
+                                                        <span class="orige">直播中</span>
+                                                    <% }else if(res.data.live_detail.catalogs[i].state == 3){ %>
+                                                        <span class="blue">回放</span>
+                                                    <% }else{ %>
+                                                    <% } %>
+                                                    <span class="bluetitles" id="titles<%=res.data.live_detail.catalogs[i].live_id%>"><%= res.data.live_detail.catalogs[i].title %></span>
+                                                </p>
+                                                <p class="desc"><%= res.data.live_detail.catalogs[i].short_description %></p>
+                                                <p class="data">
+                                                    <% if(res.data.live_detail.catalogs[i].start_time != null){ %>
+                                                        上课时间：<%= res.data.live_detail.catalogs[i].start_time %> &nbsp;&nbsp;&nbsp; 
+                                                    <% } %>
+                                                    直播时长：<%= res.data.live_detail.catalogs[i].duration %>分钟
+                                                </p>
+                                            </div>
+                                            <div class="live_class_right">
+                                                <div class="live_right_top">
+                                                    <img src="<%= res.data.live_detail.catalogs[i].teacher_img_url%>" alt="">
+                                                    <div class="live_teachername">
+                                                        <p class="name"><%= res.data.live_detail.catalogs[i].teacher_name %></p>
+                                                        <p class="type">课程讲师</p>
+                                                    </div>
+                                                </div>
+                                                <% if(res.data.live_detail.catalogs[i].realname != null){ %>
+                                                    <div class="live_right_end">
+                                                        <img src="<%= res.data.live_detail.catalogs[i].instructor_img_url%>" alt="">
+                                                        <div class="live_teachername">
+                                                            <p class="name"><%= res.data.live_detail.catalogs[i].realname %></p>
+                                                            <p class="type">课程导师</p>
+                                                        </div>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    <% } %>
+                                       <div style="height: 136px;">
+                                       </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-body-right">
+                    <div id="teacherName">
+                        <div class="avator" id="avator"><img style="width:120px;height:120px" alt=""
+                                src="<%= res.data.live_detail.organization_img_url  %>"></div>
+                        <p style='margin-top:10px;font-size: 22px'><%= res.data.live_detail.organization_title %></p>
+                    </div>
+                    <p class="txt" style="border-top: 1px solid #eeeeee;margin-top: 15px;">
+                        <%= res.data.live_detail.organization_description %>
+                    </p>
+                </div>
+                <span></span>
+                <span class="justify-fix"></span>
+            </div>
+        </div>
+    </div>
+    <% include ./component/footer.html %>
+</body>
+<script>
+    var elTab = document.getElementsByClassName("al-tabs__item");
+    var elTabPane = document.getElementsByClassName("al-tab-pane");
+    function clickhide(b) {
+        if (document.getElementById(b).style.maxHeight == "1080px") {
+            document.getElementById(b).style.maxHeight = "0px"
+            document.getElementById("img" + b).src = "/img/untitled236 copy.png"
+        } else {
+            document.getElementById(b).style.maxHeight = "1080px"
+            document.getElementById("img" + b).src = "/img/untitled236.png"
+        }
+    }
+    function handleGo(){
+		if(Cookies.get("<%= token %>")){
+			window.location.href = "/payment?liveid=<%=res.data.live_detail.live_id%>"
+		}else{
+			window.location.href = "/login"
+		}
+	}
+    function overStudy(p) {
+        p.style.background = "rgba(61,170,255,0.10)"
+        p.childNodes[3].src = "/img/canwatch.png"
+    }
+    function outStudy(p) {
+        p.style.background = "#ffffff"
+        p.childNodes[3].src = "/img/untitled293.png"
+    }
+    function handleClose() {
+        document.getElementsByClassName("nobuy")[0].style.display = "none"
+    }
+    function gotoBuy() {
+        if (Cookies.get("<%= token %>")) {
+            let product_id = window.location.search.replace("?product_id=", "");
+            window.location.href = "/payment?product_id=" + product_id
+        }else{
+            window.location.href = "/login"
+        }
+    }
+    function nolock() {
+        alert("此章节暂未解锁！")
+    }
+    function handleTab(tabs) {
+		for (let i = 0; i < elTab.length; i++) {
+			elTab[i].classList.remove("is-act")
+		}
+		tabs.classList.add("is-act")
+		for (let p = 0; p < elTabPane.length; p++) {
+			elTabPane[p].style.display = "none"
+		}
+		document.getElementsByClassName(tabs.id)[0].style.display="block"
+	}
+    function jumpKF() {
+        window.open('https://cschat-ccs.aliyun.com/index.htm?tntInstId=_1EpihUm&scene=SCE00004251')
+    }
+    breadTitle("bread",'<%= res.data.live_detail.title%>')
+</script>
+<% include ./component/islog.html %>
+<style>
+    .live-icon{
+        padding: 0 7px;
+        background: url('/img/icon_live.png');
+        margin-left: -4px;
+        -webkit-animation: isLiving .6s steps(6) infinite;
+        animation: isLiving .6s steps(6) infinite;
+    }
+    @keyframes isLiving {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: -108px 0;
+      }
+    }
+</style>
+</html>

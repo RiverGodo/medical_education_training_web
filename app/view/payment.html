@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <script src="/static/js/vue.main.js"></script>
+    <script src="/static/js/qrcode.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/element-ui/2.13.2/index.js"></script>
+    <title>支付</title>
+    <link rel="stylesheet" type="text/css" href="/css/pay.css" />
+    <link href="https://cdn.bootcdn.net/ajax/libs/element-ui/2.13.2/theme-chalk/index.css" rel="stylesheet">
+    <script src="/js/setCookies.js"></script>
+</head>
+<body onload="isIe()">
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <div class="pay-main">
+        <div class="pay-container">
+        <div id="app">
+            <el-dialog center title="培训须知" :visible.sync="showMsg" width="60%" :before-close="msgClose">
+                <div style="margin: 0 10px;">
+                    <div v-html="enrollAgreement"></div>
+                </div>
+                <div v-if="!isChecked1" slot="footer" class="dialog-footer">
+                    <el-button style="height: 35px;width: 100px;padding: 0;" type="primary" @click="agrees">同意
+                    </el-button>
+                </div>
+            </el-dialog>
+            <el-dialog center title="报名条件" :visible.sync="showMsg2" width="40%" :before-close="msgClose2">
+                <div style="margin: 0 10px;">
+                    <div v-html="enrollCondition"></div>
+                </div>
+                <div slot="footer" class="dialog-footer">
+                    <el-button style="height: 35px;width: 100px;padding: 0;" type="primary" @click="cancel2">取消
+                    </el-button>
+                    <el-button style="height: 35px;width: 100px;padding: 0;margin-left: 100px;" type="primary"
+                        @click="agrees2">继续报名</el-button>
+                </div>
+            </el-dialog>
+            <div>
+                <p class="pay-title">确认购买课程信息</p>
+                <div class="pay-product">
+                    <div>
+                        <% if(ctype == 0) { %>
+                            <% if(product_detail.video_img) { %>
+                            <img id="main-img" src="<%= product_detail.video_img %>" alt="">
+                            <% }else{ %>
+                            <img id="main-img" src="<%= product_detail.default[0] %>" alt="">
+                            <% } %>
+                        <% }else{%>
+                        <img id="main-img" src="<%= product_detail.img_url %>" alt="">
+                        <% }%>
+                    </div>
+                    <div>
+                        <p class="product-title" id="product-title">
+                            <%= product_detail.title%>
+                        </p>
+                        <p class="product-dsc" id="product-dsc">
+                            <%= product_detail.short_description%>
+                        </p>
+                    </div>
+                    <div class="price">
+                        <% if(ctype == 1){ %>
+                        <span id="price">￥
+                            <%= product_detail.products_price %></span>
+                        <% }else{ %>
+                        <span id="price">￥
+                            <%= product_detail.price %></span>
+                        <% } %>
+                    </div>
+                    <p v-if="isProduct" class="checkout-view">
+                        <el-checkbox v-model="isChecked1">
+                            <el-button @click="openModal" style="margin-left: 5px" type="text">培训须知</el-button>
+                        </el-checkbox>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="payment-method">
+                <p style="padding: 20px 0 0 35px" class="title">选择支付方式</p>
+                <div>
+                    <%if(doText == 'hc' || doText == 'alliancebrh'){%>
+                        <span id="WXZF" onclick="handleChangePay(2)" class="payment-method-item isSelected">
+                            <img src="/img/WXZF.png" alt="">
+                        </span>
+                    <% }else{ %>
+                        <span id="ZFBZF" onclick="handleChangePay(1)" class="payment-method-item isSelected">
+                            <img src="/img/ZFBZF.png" alt="">
+                        </span>
+                        <span id="WXZF" onclick="handleChangePay(2)" class="payment-method-item">
+                            <img src="/img/WXZF.png" alt="">
+                        </span>
+                    <%}%>
+                </div>
+            </div>
+            <div class="price-final">
+                <div class="collection_pay">
+                    <% if(ctype == 1){ %>
+                    <div class="collection_pay_title">
+                        <p class="title_first">课程原价：</p>
+                        <p class="title_end">￥<%= product_detail.products_price %></p>
+                    </div>
+                    <div class="collection_pay_title">
+                        <p class="title_first">合集优惠：</p>
+                        <p class="title_end">-￥<%= product_detail.discount %></p>
+                    </div>
+                    <div class="collection_pay_title">
+                        <p class="title_first">已购课程：</p>
+                        <p class="title_end">-￥<%= product_detail.product_bought_price %></p>
+                    </div>
+                    <% } %>
+                    <div class="collection_pay_title">
+                        <p class="title_first">实付金额：</p>
+                        <p class="title_end_mian">¥ <%= product_detail.price %></p>
+                    </div>
+                </div>
+                <div style="margin-top: 30px;">
+                    <% if(product_detail.price == 0){ %>
+                    <button type="button" id="freepaybtn1" class="el-button pay-button el-button--default"
+                        onclick="gofreePay('<%= ctype %>','<%= byid %>')">
+                        <span id=“pay”>立即支付</span>
+                    </button>
+                    <!-- <button type="button" id="freepaybtn2" class="el-button pay-button el-button--default"
+                        style="display: none">
+                        <span id=“pay”>立即支付</span>
+                    </button> -->
+                    <% }else{ %>
+                    <button type="button" id="paybtn1" class="el-button pay-button el-button--default"
+                        onclick="goPay('<%= ctype %>','<%= byid %>')">
+                        <span id=“pay”>立即支付</span>
+                    </button>
+                    <button type="button" id="paybtn2" class="el-button pay-button el-button--default"
+                        style="display: none">
+                        <span id=“pay”>立即支付</span>
+                    </button>
+                    <% } %>
+                </div>
+            </div>
+            <div id="WXEWM" style="display: none;">
+                <div class="el-dialog__wrapper" style="z-index: 2003;">
+                    <div class="el-dialog el-dialog--tiny" style="top: 15%;">
+                        <div class="el-dialog__header">
+                            <p class="el-dialog__title">微信支付</p>
+                            <i class="el-dialog__close el-icon el-icon-close" onclick="handleClose()"></i>
+                        </div>
+                        <div class="real-price">
+                            <span class="price-title">实付金额:</span>
+                            <span class="dollar">￥</span>
+                            <span class="prices"><%= product_detail.price %></span>
+                        </div>
+                        <div class="el-dialog__body">
+                            <div class="qr-container" id="qrcode"></div>
+                            <p class="el-det">请使用微信扫码完成付款</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+        <%if(doText == 'hc' || doText == 'alliancebrh'){%>
+            <% include ./component/footHc.html %>
+        <% }else{ %>
+            <% include ./component/footer.html %>
+        <%}%>
+</body>
+<style>
+    .checkout-view{
+        width: 100px;
+        padding: 10px 0;
+        position: relative;
+        top: 213px;
+        left: 900px;
+    }
+    .pay-container .payment-method .isSelected::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 26.1px;
+        height: 27px;
+        background: url("/img/ok.png");
+    }
+    .pay-button:focus, .pay-button:hover{
+        background-color: #3DAAFF !important;
+    }
+   .el-dialog__wrapper{
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     justify-content: center;
+    }
+    .el-dialog{
+     margin-top: 0 !important;
+    }
+    .msg-btn-sty > span{
+        font-size: 16px !important;
+    }
+</style>
+<script>
+    var PostData = async (url, data) => {
+        let res = await axios.request({
+            url: apiurl + '/' + url,
+            data: { token: Cookies.get("<%= token %>"), ...data },
+            method: 'POST',
+        })
+        return res.data || {}
+    }
+    var ZFBZF = document.getElementById("ZFBZF")
+    var WXZF = document.getElementById("WXZF")
+    var mainImg = document.getElementById("main-img")
+    var productTitle = document.getElementById("product-title")
+    var productDsc = document.getElementById("product-dsc")
+    var price = document.getElementById("price")
+    var price2 = document.getElementById("price2")
+    var pay = document.getElementById("pay")
+    var WXEWM = document.getElementById("WXEWM")
+    var payamount = ""
+    var timer = null
+    var pay_amount
+    var app = new Vue({
+        el: '#app',
+        data() {
+            return {
+                is_open_auth: null,
+                is_certify: 0,
+                is_perfect: 0,
+                msgTitle: '',
+                showMsg: false,
+                showMsg2: false,
+                isChecked1: false,
+                enrollAgreement: '',
+                enrollCondition: '',
+                enrollConditionState: '',
+                isChecked2: false,
+                priceInfo: 0,
+                isPerfect: false
+            }
+        },
+        computed: {
+            isProduct(){
+                const URL = window.location.href
+                return URL.includes('product_id')
+            }
+        },
+        mounted() {
+            this.getData()
+            // this.checkUserInfo()
+        },
+        methods: {
+            openModal(){
+                this.showMsg = true
+            },
+            getData() {
+                let d = window.location.href.split('=')
+                PostData('product/product/getProductDetail', { product_id: Number.parseInt(d[1]), user_id: Cookies.get("user_id") }).then(r => {
+                    if (r.res_code == 1) {
+                        this.enrollAgreement = r.data.enroll_agreement
+                        this.enrollCondition = r.data.enroll_condition
+                        this.enrollConditionState = r.data.enroll_condition_state
+                        this.priceInfo = r.data.price
+                    }
+                })
+            },
+            cancel2() {
+                this.showMsg2 = false
+                this.isChecked2 = false
+            },
+            isCheckedFinsh() {
+                let bool = false
+                // if (this.isPerfect) {
+                    if(this.isProduct){
+                        if (this.isChecked1) {
+                            if (this.enrollConditionState) {
+                                if (this.isChecked2) bool = true
+                                else this.showMsg2 = true
+                            } else bool = true
+                        } else this.$message('请查看并勾选培训须知！');
+                    }else bool = true
+                // } else this.toPersonal()
+                return bool
+            },
+            chackEnrollCondition() {
+                if (this.isChecked1 && this.enrollConditionState === 1) this.showMsg2 = true
+            },
+            msgClose() {
+                this.showMsg = false
+            },
+            agrees() {
+                this.showMsg = false
+                this.isChecked1 = true
+            },
+            msgClose2() {
+                this.showMsg2 = false
+            },
+            agrees2() {
+                this.showMsg2 = false
+                this.isChecked2 = true
+                if (this.priceInfo === 0) gofreePay('<%= ctype %>', '<%= byid %>')
+                else goPay('<%= ctype %>', '<%= byid %>')
+            },
+            toPersonal() {
+                const tit1 = '是否需要跳转到个人中心页，进行实名认证或完善个人资料'
+                const tit2 = '是否需要跳转到个人中心页，进行实名认证'
+                const tit3 = '是否需要跳转到个人中心页，完善个人资料'
+                let msgTitles = null
+                if(this.is_open_auth === 0&&this.is_perfect == 0){
+                    msgTitles = tit3
+                }else{
+                    msgTitles = this.is_certify === 0 && this.is_perfect=== 0 ? tit1 : this.is_certify === 0&&this.is_perfect==1 ? tit2 : tit3
+                }
+                const h = this.$createElement;
+                const msgss = this.msgTitle + '；' + msgTitles + ' ？'
+                this.$msgbox({
+                    title: '提示',
+                    message: h('p', {style: 'font-size: 16px;'}, msgss),
+                    showCancelButton: true,
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    cancelButtonClass: 'msg-btn-sty',
+                    confirmButtonClass: 'msg-btn-sty',
+                    type: 'warning'
+                }).then(() => {
+                    if(this.is_certify === 0&&this.is_perfect==1&&this.is_open_auth === 1){
+                        window.location.href = 'index#/personal-info?types=certify'
+                    }else  window.location.href = 'index#/personal-info'
+                })
+            },
+            checkUserInfo() {
+                PostData('user/checkUserInfo', {organization_id: +localStorage.getItem('MechanismIds')}).then(r => {
+                    if (r.res_code == 1) this.isPerfect = true
+                    else  { 
+                        const {is_certify, is_perfect, is_open_auth} = r.data
+                        this.is_certify = is_certify
+                        this.is_perfect = is_perfect
+                        const tit1 = '您还未进行实名认证且未完善个人资料，请完善后再进行购买'
+                        const tit2 = '您还未进行实名认证，请实名认证通过后再进行购买'
+                        const tit3 = '您还未完善个人资料，请完善个人资料后再进行购买'
+                        this.is_open_auth = is_open_auth
+                        if(is_open_auth === 0&&is_perfect == 0) this.msgTitle = tit3
+                        else{
+                            this.msgTitle = is_certify === 0 && is_perfect=== 0 ? tit1 : is_certify === 0&&is_perfect==1 ? tit2 : tit3
+                        }
+                        this.isPerfect = false
+                    }
+                })
+            },
+        },
+    })
+    var qrcode = new QRCode(document.getElementById("qrcode"), {
+        width: 300, //设置宽高
+        height: 300
+    });
+    var pay_amount = <%= product_detail.price %>
+    var wxpay_amount = <%= product_detail.price%>
+    var productname = '<%= product_detail.title %>'
+    function handleChangePay(a) {
+        switch (a) {
+            case 1:
+                {
+                    ZFBZF.className = "payment-method-item isSelected"
+                    WXZF.className = "payment-method-item"
+                    // QTZF.className = "another-pay"
+                    // setCookies("pay", 6)
+                }
+                break;
+            case 2:
+                {
+                    WXZF.className = "payment-method-item isSelected"
+                    ZFBZF.className = "payment-method-item"
+                    // QTZF.className = "another-pay"
+                    // setCookies("pay", 5)
+                }
+                break;
+            case 3:
+                {
+                    // QTZF.className = "another-pay isSelected"
+                    WXZF.className = "payment-method-item"
+                    ZFBZF.className = "payment-method-item"
+                    // setCookies("pay", 4)
+                }
+            default:
+                break;
+        }
+    }
+    function goPay(types, ids) {
+        if (app.isCheckedFinsh()) {
+            console.log(types, ids, 'types,ids')
+            // document.getElementById("paybtn1").style.display = "none"
+            // document.getElementById("paybtn2").style.display = "block"
+            if (ZFBZF&&ZFBZF.className == "payment-method-item isSelected") {
+                if (parseInt(types) == 0) {
+                    axios.post(apiurl + "/pay/web_buy", {
+                        pay_amount: parseInt(pay_amount * 100),
+                        product_id: parseInt(ids),
+                        method: 6,
+                        pay_mach: sub,
+                        ali_return_url: payurl + "/public-payment-result/?price=" + pay_amount,
+                        token: Cookies.get("<%= token %>")
+                    })
+                        .then(function (res) {
+                            if (res.data.res_code == 1) {
+                                setCookies('have_product', "true")
+                                setCookies('PRODUCTID', parseInt(ids))
+                                window.localStorage.setItem('productname', productname)
+                                window.location.href = res.data.data
+                            }
+                            // else{
+                            //     alert('登录过期，请重新登录!')
+                            //     window.location.href = '/login'
+                            // }
+                        });
+                } else if (parseInt(types) == 1) {
+                    axios.post(apiurl + "/pay/web_buy", {
+                        pay_amount: parseInt(pay_amount * 100),
+                        collection_id: parseInt(ids),
+                        method: 6,
+                        pay_mach: sub,
+                        ali_return_url: payurl + "/public-payment-result/?price=" + pay_amount,
+                        token: Cookies.get("<%= token %>")
+                    })
+                        .then(function (res) {
+                            if (res.data.res_code == 1) {
+                                setCookies('have_product', "true")
+                                // setCookies('PRODUCTID',parseInt(window.location.search.replace("?product_id=", "")))
+                                window.localStorage.setItem('productname', productname)
+                                window.location.href = res.data.data
+                            }
+                            // else{
+                            //     alert('登录过期，请重新登录!')
+                            //     window.location.href = '/login'
+                            // }
+                        });
+                } else {
+                    axios.post(apiurl + "/pay/web_buy", {
+                        pay_amount: parseInt(pay_amount * 100),
+                        live_id: parseInt(ids),
+                        method: 6,
+                        pay_mach: sub,
+                        ali_return_url: payurl + "/public-payment-result/?price=" + pay_amount,
+                        token: Cookies.get("<%= token %>")
+                    })
+                        .then(function (res) {
+                            if (res.data.res_code == 1) {
+                                setCookies('have_product', "true")
+                                // setCookies('PRODUCTID',parseInt(window.location.search.replace("?product_id=", "")))
+                                window.localStorage.setItem('productname', productname)
+                                window.location.href = res.data.data
+                            }
+                            // else{
+                            //     alert('登录过期，请重新登录!')
+                            //     window.location.href = '/login'
+                            // }
+                        });
+                }
+            } else if (WXZF.className == "payment-method-item isSelected") {
+                if (parseInt(types) == 0) {
+                    axios.post(apiurl + "/pay/web_buy", {
+                        pay_amount: parseInt(wxpay_amount * 100),
+                        product_id: parseInt(ids),
+                        method: 5,
+                        pay_mach: sub,
+                        ali_return_url: "",
+                        token: Cookies.get("<%= token %>"),
+                    }).then(function (res) {
+                        clearInterval(timer);
+                        timer = setInterval(function () {
+                            axios.post(apiurl + "/pay/getWXResult", { order_id: res.data.order_id }).then(function (res2) {
+                                    document.getElementById("paybtn1").style.display = "block"
+                                    document.getElementById("paybtn2").style.display = "none"
+                                    if (res2.data.res_code == 1) {
+                                        switch (parseInt(res2.data.msg)) {
+                                            case 1:
+                                                clearInterval(timer);
+                                                window.localStorage.setItem('productname', productname)
+                                                setCookies('have_product', "true")
+                                                setCookies('PRODUCTID', parseInt(ids))
+                                                window.location.href = "/public-payment-result?price=" + wxpay_amount
+                                                return false;
+                                            case 0:
+                                                console.log("等待支付!");
+                                                return false;
+                                            case -1:
+                                                console.log("支付失败");
+                                                clearInterval(timer);
+                                                return false;
+                                        }
+                                    } else {
+                                        clearInterval(timer);
+                                        console.log("操作失败。。。");
+                                    }
+                                });
+                        }, 3000);
+                        WXEWM.style.display = "block";
+                        qrcode.makeCode(res.data.msg.code_url);
+                    });
+                } else if (parseInt(types) == 1) {
+                    axios.post(apiurl + "/pay/web_buy", {
+                        pay_amount: parseInt(wxpay_amount * 100),
+                        collection_id: parseInt(ids),
+                        method: 5,
+                        pay_mach: sub,
+                        ali_return_url: "",
+                        token: Cookies.get("<%= token %>"),
+                    }).then(function (res) {
+                        clearInterval(timer);
+                        timer = setInterval(function () {
+                            axios.post(apiurl + "/pay/getWXResult", {
+                                order_id: res.data.order_id
+                            }).then(function (res2) {
+                                    document.getElementById("paybtn1").style.display = "block"
+                                    document.getElementById("paybtn2").style.display = "none"
+                                    if (res2.data.res_code == 1) {
+                                        switch (parseInt(res2.data.msg)) {
+                                            case 1:
+                                                clearInterval(timer);
+                                                window.localStorage.setItem('productname', productname)
+                                                setCookies('have_product', "true")
+                                                // setCookies('PRODUCTID',parseInt(window.location.search.replace("?collection_id=", "")))
+                                                window.location.href = "/public-payment-result?price=" + wxpay_amount
+                                                return false;
+                                            case 0:
+                                                console.log("等待支付!");
+                                                return false;
+                                            case -1:
+                                                console.log("支付失败");
+                                                clearInterval(timer);
+                                                return false;
+                                        }
+                                    } else {
+                                        clearInterval(timer);
+                                        console.log("操作失败。。。");
+                                    }
+                                });
+                        }, 3000);
+                        // console.log(res);
+                        qrcode.makeCode(res.data.msg.code_url);
+                        WXEWM.style.display = "block";
+                    });
+                } else {
+                    axios.post(apiurl + "/pay/web_buy", {
+                        pay_amount: parseInt(wxpay_amount * 100),
+                        live_id: parseInt(ids),
+                        method: 5,
+                        pay_mach: sub,
+                        ali_return_url: "",
+                        token: Cookies.get("<%= token %>"),
+                    }).then(function (res) {
+                        clearInterval(timer);
+                        timer = setInterval(function () {
+                            axios.post(apiurl + "/pay/getWXResult", {
+                                order_id: res.data.order_id
+                            })
+                                .then(function (res2) {
+                                    document.getElementById("paybtn1").style.display = "block"
+                                    document.getElementById("paybtn2").style.display = "none"
+                                    if (res2.data.res_code == 1) {
+                                        switch (parseInt(res2.data.msg)) {
+                                            case 1:
+                                                clearInterval(timer);
+                                                window.localStorage.setItem('productname', productname)
+                                                setCookies('have_product', "true")
+                                                // setCookies('PRODUCTID',parseInt(window.location.search.replace("?collection_id=", "")))
+                                                window.location.href = "/public-payment-result?price=" + wxpay_amount
+                                                return false;
+                                            case 0:
+                                                console.log("等待支付!");
+                                                return false;
+                                            case -1:
+                                                console.log("支付失败");
+                                                clearInterval(timer);
+                                                return false;
+                                        }
+                                    } else {
+                                        clearInterval(timer);
+                                        console.log("操作失败。。。");
+                                    }
+                                });
+                        }, 3000);
+                        qrcode.makeCode(res.data.msg.code_url);
+                        WXEWM.style.display = "block";
+                    });
+                }
+            }
+        }
+    }
+    function gofreePay() {
+        if (app.isCheckedFinsh()) {
+            // document.getElementById("freepaybtn1").style.display = "none"
+            // document.getElementById("freepaybtn2").style.display = "block"
+            if (getQueryString('collection_id')) {
+                axios.post(apiurl + "/pay/freeCollection", {
+                    token: Cookies.get("<%= token %>"),
+                    collection_id: parseInt("<%=product_detail.collection_id%>")
+                }).then(function (res) {
+                    // document.getElementById("freepaybtn1").style.display = "block"
+                    // document.getElementById("freepaybtn2").style.display = "none"
+                    if (res.data.res_code == 1) {
+                        setCookies('have_product', "true")
+                        // setCookies('PRODUCTID',parseInt(product_id))
+                        window.localStorage.setItem('productname', productname)
+                        window.location.href = payurl + "/public-payment-result/?price=0"
+                    } else {
+                        alert(res.data.msg)
+                    }
+                })
+            } else if (getQueryString('product_id')) {
+                axios.post(apiurl + "/pay/freeProduct", {
+                    token: Cookies.get("<%= token %>"),
+                    product_id: parseInt(getQueryString('product_id'))
+                }).then(function (res) {
+                    // document.getElementById("freepaybtn1").style.display = "block"
+                    // document.getElementById("freepaybtn2").style.display = "none"
+                    if (res.data.res_code == 1) {
+                        window.localStorage.setItem('productname', productname)
+                        setCookies('have_product', "true")
+                        setCookies('PRODUCTID', parseInt(getQueryString('product_id')))
+                        window.location.href = payurl + "/public-payment-result/?price=0"
+                    } else {
+                        alert(res.data.msg)
+                    }
+                })
+            } else {
+                axios.post(apiurl + "/pay/freeLive", {
+                    token: Cookies.get("<%= token %>"),
+                    live_id: parseInt(getQueryString('liveid'))
+                }).then(function (res) {
+                    // document.getElementById("freepaybtn1").style.display = "block"
+                    // document.getElementById("freepaybtn2").style.display = "none"
+                    if (res.data.res_code == 1) {
+                        window.localStorage.setItem('productname', productname)
+                        setCookies('have_product', "true")
+                        setCookies('PRODUCTID', parseInt(getQueryString('product_id')))
+                        window.location.href = payurl + "/public-payment-result/?price=0"
+                    } else {
+                        alert(res.data.msg)
+                    }
+                })
+            }
+        }
+    }
+    function handleClose() {
+        WXEWM.style.display = "none";
+        qrcode.clear();
+        clearInterval(timer);
+    }
+</script>
+<% include ./component/islog.html %>
+</html>

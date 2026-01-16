@@ -1,0 +1,117 @@
+<div class="header">
+    <div class="header-middle">
+        <div class="logo" onclick="handlelogoindex()">
+            <img style="width: 70px;border-radius:35px;display: none;" id="hospitalLogo" alt=""/>
+            <img style="height: 40px;display: none;" id="hospitalLogohc" alt=""/>
+            <div class="logo-title">
+                <div style="display:flex">
+                    <p id="logoTitles" style="font-family: Microsoft Yahei;color: #474C63;"></p>
+                </div>
+            </div>
+        </div>
+        <div class="header-alin-middle">
+            <div class="islink">
+                <a href="/" class="index_page">首页</a>
+            </div>
+            <div class="islink">
+                <a href="/classRoom" class="room_page">培训课程</a>
+            </div>
+            <div class="islink">
+                <a href="/newsDetial" class="news_page">最新动态</a>
+            </div>
+            <div class="islink">
+                <a href="/aboutUs" class="aboutUs">关于我们</a>
+            </div>
+        </div>
+        <div class="middle-left">
+            <div onclick="closeWindow(1)" class="header-right">
+                <span class="login-text has-left-margin">注册</span>
+                <span class="spliter">/</span>
+                <span class="login-text2">登录</span>
+            </div>
+            <div id="newpoint" style="display: none" class="message_main">
+                <img onclick="goMessage()" class="messages" id="ismseeage" src="/img/message.png" alt="">
+                <p style="display: none" id="message_number"></p>
+                </div>
+                <div
+                    class="header-img"
+                    onmouseover="hadleout()" onmouseout="handlehide()"
+                    style="display: none">
+                    <img id="headerimg" src="/img/default-header.jpg" alt="">
+                        <div class='popup' style="display: none">
+                            <a id="my-sty" href="index#/my-starts/course">
+                                <p class="down-item-sty">我的培训</p>
+                            </a>
+                            <a href="index#/personal-info">
+                                <p class="down-item-sty"
+                                    style="background:url(/img/point.png) no-repeat; background-position-x: 26px; background-size: 10px"
+                                    id="my-mian">个人中心</p>
+                                <p class="down-item-sty" id="my-main-change">个人中心</p>
+                            </a>
+                            <a>
+                                <p class="down-item-sty" onclick="handlelogout()">退出账号</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% include ./apiurl.html %>
+        <script>
+            function getDomain() {
+                if(window.location.href.includes('learn.alliancebrh.com')) return 'alliancebrh'
+                if(window.location.href.includes('learn2.alliancebrh.com')) return 'hc'
+                let subdomain = window.location.href.split('.')
+                let sub = subdomain&&subdomain[0].split('//')[1]
+                return (sub.includes('localhost') || sub.includes('192')) ? 'z2yy' : sub
+            }
+            let setCookiess = function (name, value, day) {
+                if (day !== 0) { //当设置的时间等于0时，不设置expires属性，cookie在浏览器关闭后删除
+                    var expires = day * 24 * 60 * 60 * 1000;
+                    var date = new Date(+new Date() + expires);
+                    document.cookie = name + "=" + escape(value) + ";expires=" + date.toUTCString()+";httpOnly:false;";
+                } else {
+                    document.cookie = name + "=" + escape(value);
+                }
+            };
+            var sub = getDomain()
+            console.log(sub,'pp')
+            const hospitalLogo = document.getElementById('hospitalLogo')
+            const hospitalLogohc = document.getElementById('hospitalLogohc')
+            if(sub == 'hc' || sub == 'alliancebrh'){
+                hospitalLogo.style.display = "none"
+                hospitalLogohc.style.display = "block"
+                logoTitles.style.marginRight = '10px'
+                hospitalLogohc.src = '//sfile.9mededu.com/mtta_web_test/dist/img/header/logo-05aaf6bebc.png'
+                logoTitles.style.fontSize = '18px'
+                const headerAlinMiddle = document.getElementsByClassName('header-alin-middle')[0]
+                headerAlinMiddle.style.display = 'none'
+            }else { 
+                hospitalLogo.style.display = "block"
+                hospitalLogohc.style.display = "none"
+                logoTitles.style.fontSize = '20px'
+            }
+            let setDomainInfo = () => {
+                axios.post(apiurl + "/user/getDomainInfo", {domain: sub})
+                    .then(function (res) {
+                        if(res.data.res_code === -11){
+                            window.location.href = '/stop'
+                        }
+                        if (res.data.res_code == 1) {
+                            var getDomainInfoDatas = res.data.data
+                            localStorage.setItem("MechanismIds", res.data.data.id)
+                            let logoTitles = document.getElementById('logoTitles')
+                            if(sub == 'hc' || sub == 'alliancebrh') {
+                                logoTitles.innerText = '联盟学习中心'
+                                sessionStorage.setItem('HomeLogoTitleText', '联盟学习中心')
+                            }
+                            else { 
+                                logoTitles.innerText = res.data.data.platform_name
+                                hospitalLogo.src = res.data.data.img_url
+                                sessionStorage.setItem('HomeLogoTitleText', res.data.data.platform_name)
+                            }
+                        }
+                    });
+            }
+            setDomainInfo()
+        </script>

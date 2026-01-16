@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>目睹平台授权</title>
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div id="loadingView" class="loading">
+            <img class="demo-spin-icon-load" src="http://sfile.9mededu.com/user_task/20210223114745.png"/>
+            <div class="load-text">加载中...</div>
+        </div>
+        <div id="noView">暂未登录</div>
+    </div>
+    <script>
+        // let queryURLparams = (url) => {
+        //   let obj = {}
+        //   if (url.indexOf('?') < 0) return obj
+        //   let arr = url.split('?')
+        //   url = arr[1]
+        //   let array = url.split('&')
+        //   for (let i = 0; i < array.length; i++) {
+        //       let arr2 = array[i]
+        //       let arr3 = arr2.split('=')
+        //       obj[arr3[0]] = arr3[1]
+        //   }
+        //   return obj
+        // }
+        // let str = window.location.href
+        // const locationData = queryURLparams(str)
+        // axios.get('https://live.9mededu.com/?c=activity&a=indexv3&id=mpd93zbm')
+        //   .then(function (r) {
+        //     console.log(r,'OKOK')
+        //     const { actHashId, actId} = r.data.data.activity
+        //     let url = `http://mudu.tv/activity.php?a=userAssign&id=${actId}&name=源&avatar=https://sfile.9mededu.com/met_app/head_img/202012312006480.jpg&key=${hex_md5(actHashId+'fa3f0A2RDzb2')}&userid=${actHashId}`
+        //       console.log(url,'天涯')
+
+        // })
+        if(window.name){
+          // axios.post('http://api.9mededu.com/met_test/user/checkAndGetUserInfo', {token: window.name, type: 1})
+          // .then(function (r) {
+          //     const { data } = r.data
+          //     console.log(data)
+          //     let url = `http://mudu.tv/activity.php?a=${locationData.a}&id=${locationData.actId}&name=${data.nickname}&avatar=${data.head_img_url}&key=${hex_md5(locationData.visitorId+'fa3f0A2RDzb2')}&userid=${locationData.visitorId}`
+          //     console.log(url,'KK')
+          //     window.location.href = url
+          // })
+        }else{
+          document.getElementById('noView').style.display = 'block';
+          document.getElementById('loadingView').style.display = 'none';
+        }
+    </script>
+</body>
+<style>
+    #loadingView{
+      display: block;
+    }
+    #noView{
+      display: none;
+    }
+    body, html, .container{
+        width: 100%;
+        height: 100%;
+    }
+    .container{
+        display: flex;
+        align-items: center;
+        justify-content: center
+    }
+    .loading{
+      width: 100px;
+    }
+    .demo-spin-icon-load{
+        animation: ani-demo-spin 1s linear infinite;
+        width: 20px;
+        height: 20px;
+        margin-left: 40px;
+    }
+    .load-text{
+      color: #2d8cf0;
+      text-align: center;
+    }
+    @keyframes ani-demo-spin {
+        from { transform: rotate(0deg);}
+        50%  { transform: rotate(180deg);}
+        to   { transform: rotate(360deg);}
+    }
+</style>
+</html>

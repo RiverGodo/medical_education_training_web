@@ -1,0 +1,23 @@
+
+<script>
+    let localtionUrl = window.location.href.split('/')
+    <% if(env == 'prod'){ %>
+        let apiurl = '//api.9mededu.com/met'
+        let payurl = 'http://' + localtionUrl[2]
+        // let payurl = '//zjyy.9mededu.com'
+    <%}else if(env == 'portal'){%>
+        let apiurl = '//api.9mededu.com/met2'
+        let payurl = 'http://' + localtionUrl[2]
+    <%}else if(env == 'test'){%>
+        let apiurl = '//api.9mededu.com/met_test'
+        let payurl = 'http://' + localtionUrl[2]
+    <%}else{%>
+        // const apiurl = 'http://192.168.1.4:5023/met2'
+        let apiurl = '//api.9mededu.com/met2'
+        // let apiurl = '//api.9mededu.com/met_test'
+        // let apiurl = 'http://192.168.1.4:5520/met_dev/'
+        let payurl = 'http://' + localtionUrl[2]
+        // let apiurl = '//192.168.6.134:5520/met_test'
+        // let apiurl = '//192.168.3.17:5520/met_test'
+    <% }%>
+</script>

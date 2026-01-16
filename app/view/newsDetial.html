@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <% include ./component/component_meta.html %>
+    <% include ./component/component_js.html %>
+    <% include ./component/component_css.html %>
+    <title>最新动态</title>
+    <link rel="stylesheet" href="/css/newsDetial.css">
+    <script src="/static/js/qrcode.js"></script>
+</head>
+<body onload="isIe()">
+    <% include ./component/header.html %>
+    <% include ./component/ie-tips.html %>
+    <% include ./component/login_window.html %>
+    <div style="margin-top: 34px;margin-bottom: 68px;min-height: 400px;">
+        <% for (let i = 0; i < res.data.data.length; i++) { %>
+            <div class="news-main" onclick="handleGoNews(<%= res.data.data[i].id %>)">
+                <img class="news-img" src="<%= res.data.data[i].img_url %>" alt="">
+                <div class="news-main-desc">
+                    <p class="news-title"><%= res.data.data[i].title %></p>
+                    <p class="news-desc"><%= res.data.data[i].description %></p>
+                </div>
+            </div>
+       <% } %>
+    </div>
+    <% if(page_all != 1 && page_all != 0){ %>
+        <div class="page-change">
+            <button onclick="nextpage()"><</button>
+            <% for (let d = 0; d < page_all; d++) { %>
+                <button id="number<%= d+1 %>" onclick="numberpage('<%= d+1 %>')"><%= d+1 %></button>
+            <% } %>
+            <button onclick="lastpage()">></button>
+        </div>
+    <% } %>
+    <% include ./component/footer.html %>
+</body>
+<script>
+    function handleGoNews(id) {
+        window.open('/newsDesc?news_id='+id+'')
+    }
+    function nextpage() {
+        let pageNumber = window.location.search.replace('page_num=','').replace('?','')
+        if (pageNumber && pageNumber > 1) {
+            window.location.href = '/newsDetial?page_num='+(pageNumber-1)+''
+        }else{
+            alert('没有上一页了！')
+        }
+    }
+    function lastpage() {
+        let pageNumber = parseInt(window.location.search.replace('page_num=','').replace('?',''))
+        if (pageNumber) {
+            if (pageNumber == '<%=page_all %>') {
+                alert('没有下一页了！')
+            }else{
+                window.location.href = '/newsDetial?page_num='+(pageNumber+1)+''
+            }
+        }else{
+            if ('<%=page_all %>' == 1) {
+                alert('没有下一页了！')
+            }else{
+                window.location.href = '/newsDetial?page_num=2'
+            }
+        }    
+    }
+    function numberpage(page) {
+        window.location.href = '/newsDetial?page_num='+page+''
+    }
+    function chagePageCol(){
+        let pageNumber = window.location.search.replace('page_num=','').replace('?','')
+        if (pageNumber) {
+            document.getElementById('number'+pageNumber).style.background = "#4098FF"
+            document.getElementById('number'+pageNumber).style.color = "#ffffff"
+        }
+    }
+    chagePageCol()
+</script>
+<% include ./component/islog.html %>
+</html>
